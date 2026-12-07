@@ -500,7 +500,7 @@ function rspeak(){const sh=$('#sheet'),s=spText(),head=`<div class="wrap"><div c
  const hv=SP.on||SP.heard?`<div class="g card" style="direction:ltr;text-align:center;margin-top:12px"><small class="tip">سمعتك:</small><div id="heard" style="font-size:16px;max-height:140px;overflow:auto">${esc(SP.heard)||'…'}</div></div>`:'';
  sh.innerHTML=head+`<div class="g card" style="margin-top:12px"><div class="pos" style="text-align:right">${esc(s.topic)}</div><b style="font-size:21px;direction:ltr;display:block;text-align:left;margin:4px 0 8px">${esc(s.title)}</b><div class="rd" id="rdbox" style="font-size:21px;line-height:2.1"><div id="rdslide">${hl(s.text)}</div></div></div>
  <div class="row" style="margin-top:12px;align-items:center"><button class="ib" data-a="spkall" data-r=".9" title="استمع">${ic('spk')}</button><button data-a="spkall" data-r=".65" style="flex:none;min-height:40px;padding:0 12px;font-size:13px">ببطء</button><select id="tspd" style="flex:none;width:auto;min-width:130px">${[['90','بطيء'],['130','عادي'],['180','سريع']].map(([v,l])=>`<option value="${v}" ${+v===TSP?'selected':''}>التمرير: ${l}</option>`).join('')}</select></div>${hv}
- <div class="g sbar"><button class="mic ${SP.on?'on':''}" data-a="mic">${ic(SP.on?'stop':'mic')}</button><p class="tip" style="margin-top:10px">${SP.on?'اقرأ بصوت واضح… ثم اضغط للإيقاف':'اقرأ الفقرة كاملة بصوتك: اضغط الميكروفون وابدأ'}</p></div></div>`}
+ <div class="g sbar"><button class="mic ${SP.on?'on':''}" data-a="mic">${ic(SP.on?'stop':'mic')}</button><p class="tip" style="margin-top:10px">${SP.on?'ابدأ القراءة بهدوء — التمرير بيبدأ بعد ٥ ثواني، ولما تخلص اضغط الإيقاف':'اقرأ الفقرة كاملة بصوتك: اضغط الميكروفون وابدأ خلال ٥ ثواني قبل ما التمرير يتحرك'}</p></div></div>`}
 async function analyze(){const s=spText(),r=evalS(s.text,SP.heard),miss=r.E.filter(x=>!x.ok).map(x=>x.w.replace(/[^A-Za-z']/g,'')).filter(Boolean);
  SP.r=r;SP.ai=null;SP.err='';
  if(!SP.rec){SP.rec={at:Date.now(),title:String(s.title||''),n:r.E.length};S.sph.push(SP.rec)}
@@ -538,16 +538,16 @@ const micMsg=e=>e==='not-allowed'||e==='service-not-allowed'?'اسمح للمي�
 function rollPx(sl){try{const m=getComputedStyle(sl).transform;if(!m||m==='none')return 0;const n=m.match(/matrix\(([^)]+)\)/);return n?-parseFloat(n[1].split(',')[5])||0:0}catch(e){return 0}}
 function rollStart(sp=0){const box=$('#rdbox'),sl=$('#rdslide');if(!box||!sl)return;const dist=sl.offsetHeight-box.clientHeight;if(dist<=0)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const txt=(sl.textContent||'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim(),words=Math.max(1,txt.split(' ').length),dur=Math.max(20,Math.min(300,words/TSP*60)),spd=sl.offsetHeight/dur,from=Math.max(0,Math.min(dist,sp*dist)),tRemain=Math.max(.4,(dist-from)/spd);
- TLID++;TLrun=1;
+ const txt=(sl.textContent||'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim(),words=Math.max(1,txt.split(' ').length),dur=Math.max(20,Math.min(300,words/TSP*60)),spd=sl.offsetHeight/dur,from=Math.max(0,Math.min(dist,sp*dist)),tRemain=Math.max(.4,(dist-from)/spd),lead=(sp<.02&&!TLstarted)?LEAD:0;
+ TLID++;TLrun=1;TLstarted=1;
  sl.style.transition='none';sl.style.transform='translateY('+(-from).toFixed(1)+'px)';void sl.offsetWidth;
- sl.style.transition='transform '+tRemain.toFixed(2)+'s linear';
+ sl.style.transition='transform '+tRemain.toFixed(2)+'s linear'+(lead?' '+lead+'s':'');
  sl.style.transform='translateY('+(-dist).toFixed(1)+'px)'}
-function rollStop(){TLID++;TLrun=0;const sl=$('#rdslide');if(sl){sl.style.transition='none';sl.style.transform=''}}
+function rollStop(){TLID++;TLrun=0;TLstarted=0;const sl=$('#rdslide');if(sl){sl.style.transition='none';sl.style.transform=''}}
 function setTpw(v){saveTpw(v);let p=0;const sl=$('#rdslide'),box=$('#rdbox');if(SP&&SP.on&&sl&&box){const dist=sl.offsetHeight-box.clientHeight;if(dist>0)p=Math.min(1,Math.max(0,rollPx(sl)/dist))}TLID++;TLrun=0;rspeak();if(SP&&SP.on)rollStart(p)}
-let TLID=0,TLrun=0;
+let TLID=0,TLrun=0,TLstarted=0;const LEAD=5;
 function mic(){if(SP.on){SP.keep=0;stopListen();rollStop();return}
- SP.heard='';SP.base='';SP.r=null;SP.ai=null;SP.err='';SP.keep=1;SP.on=1;SP.fails=0;SP.rec=null;
+ SP.heard='';SP.base='';SP.r=null;SP.ai=null;SP.err='';SP.keep=1;SP.on=1;SP.fails=0;SP.rec=null;TLstarted=0;
  const run=()=>{const ok=listen(t=>{if(!SP)return;SP.heard=(SP.base+' '+t).trim();const h=$('#heard');if(h){h.textContent=SP.heard||'…';h.scrollTop=1e9}},(t,err)=>{if(!SP)return;SP.base=(SP.base+' '+(t||'')).trim();if(t)SP.fails=0;else SP.fails++;
    if(SP.keep&&err!=='not-allowed'&&err!=='service-not-allowed'&&SP.fails<6){run();return}
    SP.on=0;SP.keep=0;SP.heard=SP.base;if(SP.heard.split(/\s+/).filter(Boolean).length<3){toast(micMsg(err));rspeak()}else analyze()},1);
