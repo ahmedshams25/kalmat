@@ -74,6 +74,15 @@ nav button.on{background:var(--raised);color:var(--tint);font-weight:700}
 .pass mark,.rd mark{background:var(--hl);color:inherit;border-radius:6px;padding:0 3px;font-weight:700}
 .passar{font-size:17px;line-height:1.9;margin-top:14px;padding-top:14px;border-top:1px solid var(--stroke);white-space:pre-line}
 .chip{display:inline-block;padding:4px 12px;margin:3px;border-radius:12px;background:var(--glass2);border:1px solid var(--stroke);font-size:14px;direction:ltr}
+/* ---------- إعدادات الصوت ---------- */
+.vrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--stroke);flex-wrap:wrap}
+.vrow.first{border-top:0}
+.vt{flex:1;min-width:130px}.vt b{display:block;font-size:15px}.vt small{color:var(--sub);font-size:12px;line-height:1.5}
+.seg.sm{margin:0;flex:none;width:auto;padding:2px;border-radius:12px}
+.seg.sm button{flex:none;min-height:30px;font-size:12px;padding:0 9px;border-radius:9px}
+.seg.sm button.on{background:var(--tint);color:var(--pri-fg);font-weight:700}
+.vhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}.vhead b{flex:1;min-width:0}
+.vtip{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.vtip span{color:var(--tint);flex:none}
 .rd{font-size:24px;line-height:2;direction:ltr;text-align:left;font-weight:500;white-space:pre-line}
 .okw{color:var(--ok)}.missw{color:var(--bad);text-decoration:underline wavy}.tg{font-weight:800}
 .mic{width:84px;min-height:84px;border-radius:50%;padding:0;background:var(--tint);color:var(--pri-fg);border:0;margin:0 auto;display:flex;align-items:center;justify-content:center}
@@ -186,7 +195,7 @@ const store=()=>{try{localStorage.setItem('vocab.v2',JSON.stringify(S))}catch(e)
 let user=null,syncing=false,st='',stm=null;
 const save=()=>{store();dsync()};
 /* ---------- إعدادات الذكاء الاصطناعي (محلية فقط، لا تُزامَن) ---------- */
-let AIc={p:'anthropic',key:'',model:'',v:'device',vn:'Kore',tm:'',gkey:''};try{Object.assign(AIc,JSON.parse(localStorage.getItem('vocab.ai')))}catch(e){}
+let AIc={p:'anthropic',key:'',model:'',v:'device',vs:{},vn:'Kore',tm:'',gkey:''};try{Object.assign(AIc,JSON.parse(localStorage.getItem('vocab.ai')))}catch(e){}if(!AIc.vs||typeof AIc.vs!=='object')AIc.vs={};
 const saveAI=()=>{try{localStorage.setItem('vocab.ai',JSON.stringify(AIc))}catch(e){}};
 const DM={anthropic:'claude-haiku-5-5',gemini:'gemini-3.5-flash-lite'};
 async function ai(prompt,mt){const k=AIc.key.trim();if(!k)throw new Error('nokey');const m=AIc.model.trim()||DM[AIc.p];let r,d;
@@ -208,7 +217,8 @@ async function ttsFetch(text,slow){const k=ttsKey();if(!k)throw new Error('nokey
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:(slow?'Say slowly and clearly: ':'Say naturally and clearly: ')+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:AIc.vn||'Kore'}}}}})});
  const d=await r.json();if(d.error)throw new Error(d.error.message);const q=d.candidates[0].content.parts.find(x=>x.inlineData).inlineData;
  return URL.createObjectURL(pcmWav(q.data,+((/rate=(\d+)/.exec(q.mimeType||''))||[])[1]||24000))}
-function speak(t,r=.9){stopS();if(AIc.v==='ai'&&ttsKey()){const id=sid,slow=r<.8,key=(AIc.vn||'Kore')+'|'+(AIc.tm||'')+'|'+slow+'|'+t;
+const vsAI=sec=>{const s=sec&&AIc.vs?AIc.vs[sec]:'';return (s||AIc.v)==='ai'};
+function speak(t,r=.9,sec,force){stopS();if((force||vsAI(sec))&&ttsKey()){const id=sid,slow=r<.8,key=(AIc.vn||'Kore')+'|'+(AIc.tm||'')+'|'+slow+'|'+t;
   (async()=>{try{let u=TC.get(key);if(!u){u=await ttsFetch(t,slow);TC.set(key,u);if(TC.size>80){const f=TC.keys().next().value;URL.revokeObjectURL(TC.get(f));TC.delete(f)}}if(id!==sid)return;AU.src=u;await AU.play()}catch(e){if(id!==sid)return;if(!warned){warned=1;const why=e.message==='nokey'?'مفتاح Gemini غير موجود':/quota|rate|429/i.test(e.message)?'تجاوزت حد الاستخدام':'تعذّر الاتصال';toast('الصوت الذكي غير متاح ('+why+') — صوت الجهاز',0,2500)}dspeak(t,r)}})();return}
  dspeak(t,r)}
 let tt;function toast(m,undo,ms){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button data-a="undo">تراجع</button>':'');t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||(undo?5000:2200))}
@@ -258,7 +268,7 @@ function dedupe(){let n=0;
 function dupCard(){const n=dupCount();
  return `<div class="g card"><b>الكلمات المكررة</b><p class="tip" style="margin:6px 0 12px">${n?`تم العثور على ${n} كلمة مكررة. سيتم الاحتفاظ بالنسخة الأكثر مراجعة، ودمج المعاني والأمثلة المختلفة فيها.`:'لا توجد كلمات مكررة'}</p><button class="${n?'bad':''}" style="width:100%;${n?'':'opacity:.5'}" data-a="dedupe" ${n?'':'disabled'}>حذف المكرر${n?' ('+n+')':''}</button></div>`}
 /* ---------- views ---------- */
-let T='today',F='all',Q='',QZ={stage:'setup',mode:'en-ar',n:10},AM='one',LSEL=null;
+let T='today',F='all',Q='',QZ={stage:'setup',mode:'en-ar',n:10},AM='one',LSEL=null,VSUB=null;
 const TABS=[['today','اليوم'],['lib','المكتبة'],['add','إضافة'],['quiz','اختبار'],['chat','محادثة'],['set','الإعدادات']];
 const TIPS=['اكتب جملة من تأليفك لكل كلمة جديدة — الحفظ بالسياق أقوى بكثير من الحفظ المعزول.','٥ دقائق يوميًا أفضل من ساعة في الأسبوع. الانتظام هو السر.','انطق الكلمة بصوت عالٍ بعد سماعها؛ النطق يثبّت الكلمة في الذاكرة.','أضف الكلمة مع مثال واحد على الأقل وتعلّم الكلمات المركبة (collocations) مثل make a decision.','لا تضف أكثر من ١٠ كلمات جديدة يوميًا؛ الجودة قبل الكمية.'];
 function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" class="${T===k?'on':''}">${ic(k)}<span>${l}</span></button>`).join('')}
@@ -359,14 +369,22 @@ function vQuiz(){if(QZ.stage==='setup'){return `<h1>اختبار</h1><p class="s
   body=opts.map(o=>`<button class="opt g" data-a="opt" data-v="${esc(o)}" style="${f==='en'?'direction:ltr':''}">${esc(o)}</button>`).join('')}
  return `<h1>سؤال ${QZ.i+1}/${QZ.items.length}</h1><div class="bar" style="margin:8px 0 16px"><i class="new" style="width:${QZ.i/QZ.items.length*100}%"></i></div><div class="g card" style="text-align:center"><div class="en" style="${m==='ar-en'?'direction:rtl':''}">${m==='en-ar'||m==='sent'?esc(c.en):m==='ar-en'?esc(c.ar):'Aa'}</div></div>${body}`}
 function aiCard(){return `<div class="g card"><b>الذكاء الاصطناعي (الفقرات والمحادثة والشرح والتقييم والنصائح)</b><p class="tip" style="margin:6px 0">تحتاج مفتاح API لتوليد الفقرة والمحادثة وشرح الكلمات وتحليل النطق وتصحيح الجمل والنصائح. يُحفظ على هذا الجهاز فقط ولا يُزامَن ولا يُصدَّر في النسخة الاحتياطية.</p><div class="seg">${[['anthropic','Claude'],['gemini','Gemini']].map(([k,l])=>`<button data-a="aip" data-k="${k}" class="${AIc.p===k?'on':''}">${l}</button>`).join('')}</div><label>مفتاح API</label><input id="aik" type="password" dir="ltr" autocomplete="off" value="${esc(AIc.key)}"><label>اسم النموذج (اختياري)</label><input id="aim" dir="ltr" placeholder="${DM[AIc.p]}" value="${esc(AIc.model)}"></div>`}
-function voiceCard(){const a=AIc.v==='ai';return `<div class="g card"><b>صوت النطق</b><p class="tip" style="margin:6px 0">اختر صوت الجهاز (سريع ومجاني)، أو صوت مولّد بالذكاء الاصطناعي من Gemini (أطبع وأقرب للبشري).</p><div class="seg">${[['device','صوت الجهاز'],['ai','صوت AI (Gemini)']].map(([k,l])=>`<button data-a="aiv" data-k="${k}" class="${AIc.v===k?'on':''}">${l}</button>`).join('')}</div>
- ${a?`<label>الصوت</label><select id="avn">${['Kore','Puck','Zephyr','Charon','Fenrir','Aoede','Leda','Orus'].map(v=>`<option ${AIc.vn===v?'selected':''}>${v}</option>`).join('')}</select><label>نموذج الصوت (نموذج TTS، وليس نموذج النص)</label><input id="atm" dir="ltr" placeholder="${DTM}" value="${esc(AIc.tm)}">${AIc.p==='gemini'?'':`<label>مفتاح Gemini للصوت</label><input id="agk" type="password" dir="ltr" autocomplete="off" value="${esc(AIc.gkey)}">`}<button style="width:100%;margin-top:12px" data-a="ttstest">▶︎ تجربة الصوت</button><p class="tip" style="margin-top:8px">لو فشل الصوت الذكي (حد الاستخدام أو خطأ) يرجع تلقائيًا لصوت الجهاز.</p>`:''}</div>`}
+const VSEC=[['study','الكلمات والمراجعة','نطق الكلمات في بطاقات المراجعة والمكتبة'],['story','الفقرة والسياق','قراءة فقرة اليوم كاملة — استمع وببطء'],['speech','اختبار النطق','أزرار السماع داخل شاشة اختبار النطق'],['quiz','الاختبار','كلمات اختبار الإملاء والتكوين'],['chat','المحادثة','نطق ردود الذكاء الاصطناعي تلقائيًا أو عند الطلب']];
+function voiceCard(){const n=VSEC.filter(([k])=>vsAI(k)).length;
+ return `<div class="g card"><div class="vhead"><b>صوت النطق</b><span class="chip">${n?n+' قسم AI':'كله جهاز'}</span></div><p class="tip" style="margin:6px 0 12px">لكل قسم صوته الخاص — صوت الجهاز مجاني وسريع، وصوت AI (Gemini) أطبع وأقرب للبشري لكنه بيستهلك كريدت.</p><button style="width:100%" data-a="vopen"><span class="btn-ic">${ic('gauge')}</span>إعدادات الصوت لكل قسم</button></div>`}
+function vVoice(){const n=VSEC.filter(([k])=>vsAI(k)).length,aiOn=VSEC.some(([k])=>vsAI(k)),vs=AIc.vs||{};
+ const row=([k,name,desc])=>`<div class="vrow"><div class="vt"><b>${name}</b><small>${desc}</small></div><div class="seg sm">${[['','تلقائي'],['device','جهاز'],['ai','AI']].map(([v,l])=>`<button data-a="vsec" data-k="${k}" data-v="${v}" class="${(vs[k]||'')===v?'on':''}">${l}</button>`).join('')}</div></div>`;
+ return `<div class="vhead" style="margin:2px 0 10px"><button class="ib" style="flex:none" data-a="vback">${ic('x')}</button><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:25px">إعدادات الصوت</h1><p class="sub" style="margin:2px 4px 0">صوت مستقل لكل قسم — ووفّر الكريدت</p></div></div>
+ <div class="g card"><div class="vhead"><b>الصوت الافتراضي</b><span class="chip">${AIc.v==='ai'?'AI':'جهاز'}</span></div><p class="tip" style="margin:6px 0">الأقسام اللي على «تلقائي» بتاخد الصوت الافتراضي ده.</p><div class="seg">${[['device','صوت الجهاز'],['ai','صوت AI (Gemini)']].map(([k,l])=>`<button data-a="aiv" data-k="${k}" class="${AIc.v===k?'on':''}">${l}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button data-a="vall" data-v="device">${ic('spk')} كل الأقسام: جهاز</button><button data-a="vall" data-v="ai" ${ttsKey()?'':'disabled'}>${ic('ai')} كل الأقسام: AI</button></div></div>
+ <div class="g card"><div class="vhead"><b>الصوت حسب القسم</b><span class="chip" id="vaiCnt">${n} AI</span></div><div class="vrow first" style="padding-top:2px"><div class="vt"><small>«تلقائي» يتبع الافتراضي فوق — تختار «جهاز» أو «AI» لتثبيت صوت القسم.</small></div></div>${VSEC.map(row).join('')}</div>
+ <div class="g card"><div class="vhead"><b>إعداد صوت AI</b><span class="chip">${ttsKey()?'مفتاح جاهز':'محتاج مفتاح'}</span></div><p class="tip" style="margin:6px 0 10px">بيتفعّل للأقسام اللي مختار عليها «AI». جرّب الصوت قبل ما تشغّل الأقسام عليه.</p><label>الصوت</label><select id="avn">${['Kore','Puck','Zephyr','Charon','Fenrir','Aoede','Leda','Orus'].map(v=>`<option ${AIc.vn===v?'selected':''}>${v}</option>`).join('')}</select><label>نموذج الصوت (TTS — مش نموذج النص)</label><input id="atm" dir="ltr" placeholder="${DTM}" value="${esc(AIc.tm)}">${AIc.p==='gemini'?'':`<label>مفتاح Gemini للصوت</label><input id="agk" type="password" dir="ltr" autocomplete="off" value="${esc(AIc.gkey)}"><p class="tip" style="margin-top:6px">لأن مزوّد النص عندك ${AIc.p==='anthropic'?'Claude':'مختلف'}، صوت AI محتاج مفتاح Gemini منفصل.</p>`}<button style="width:100%;margin-top:12px" data-a="ttstest">${ic('play')} تجربة صوت AI</button><p class="tip" style="margin-top:8px">لو فشل الصوت الذكي (حد الاستخدام أو خطأ) يرجع تلقائيًا لصوت الجهاز.</p></div>
+ <div class="g card"><div class="vhead"><b>إزاي توفّر الكريدت</b></div><div class="vtip"><span>${ic('gauge')}</span><p class="tip" style="margin:0">التكرار المجاني: كل نص بيتكاش على الجهاز، فإعادة نفس الكلمة أو الفقرة مش بتستهلك كريدت تاني.</p></div><div class="vtip"><span>${ic('spk')}</span><p class="tip" style="margin:0">الكلمات المفردة والمراجعة والمحادثة تعمل كويس بصوت الجهاز — خلي AI للفقرات واختبار النطق.</p></div><div class="vtip"><span>${ic('ai')}</span><p class="tip" style="margin:0">${aiOn?'دلوقتي '+n+' قسم بيستهلك AI — راجعهم فوق لو حابب تقلل.':'كل الأقسام على صوت الجهاز — صفر كريدت صوت.'}</p></div></div>`}
 function bgCard(){const b=BG,sel=JSON.stringify(b.c);
  return `<div class="g card"><b>الخلفية</b><div class="seg">${[['default','افتراضية'],['color','ألوان'],['image','صورة']].map(([k,l])=>`<button data-a="bgt" data-k="${k}" class="${b.t===k?'on':''}">${l}</button>`).join('')}</div>
  ${b.t==='color'?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">${BGP.map((p,i)=>`<button class="sw" data-a="bgp" data-i="${i}" style="background:linear-gradient(135deg,${p[0]} 0%,${p[1]} 50%,${p[2]} 100%);outline:${sel===JSON.stringify(p)?'3px solid var(--tint)':'1px solid var(--stroke)'};outline-offset:2px"></button>`).join('')}</div><div class="row"><div><label>الأساس</label><input type="color" id="bgc0" value="${b.c[0]}"></div><div><label>لون ١</label><input type="color" id="bgc1" value="${b.c[1]}"></div><div><label>لون ٢</label><input type="color" id="bgc2" value="${b.c[2]}"></div></div>`:''}
  ${b.t==='image'?`<button style="width:100%;margin-top:12px" data-a="bgimg">${b.img?'تغيير الصورة':'اختر صورة من جهازك'}</button><input type="file" id="bgf" accept="image/*" hidden>${b.img?`<label>تعتيم الصورة (لتحسين وضوح النص)</label><input type="range" id="bgd" min="0" max="80" value="${b.dim}"><button class="bad" style="width:100%;margin-top:12px" data-a="bgt" data-k="default">إزالة الصورة</button>`:''}`:''}
  <p class="tip" style="margin-top:10px">الخلفية تُحفظ على هذا الجهاز فقط، ويتغيّر لون النص تلقائيًا ليناسبها.</p></div>`}
-function vSet(){const s=S.set;return `<h1>الإعدادات</h1><div class="g card"><label>المظهر</label><div class="seg">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button data-a="th" data-k="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div><label>كلمات جديدة يوميًا</label><input id="nl" type="number" min="1" max="50" value="${s.newLimit}"><label>نطق الكلمة تلقائيًا في المراجعة</label><div class="seg"><button data-a="auto" data-k="1" class="${s.auto?'on':''}">مفعّل</button><button data-a="auto" data-k="0" class="${!s.auto?'on':''}">متوقف</button></div></div>
+function vSet(){if(VSUB==='voice')return vVoice();const s=S.set;return `<h1>الإعدادات</h1><div class="g card"><label>المظهر</label><div class="seg">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button data-a="th" data-k="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div><label>كلمات جديدة يوميًا</label><input id="nl" type="number" min="1" max="50" value="${s.newLimit}"><label>نطق الكلمة تلقائيًا في المراجعة</label><div class="seg"><button data-a="auto" data-k="1" class="${s.auto?'on':''}">مفعّل</button><button data-a="auto" data-k="0" class="${!s.auto?'on':''}">متوقف</button></div></div>
  ${bgCard()}${aiCard()}${voiceCard()}
  <div class="g card"><b>نسخة احتياطية</b><p class="tip" style="margin:6px 0 12px">بياناتك محفوظة على هذا المتصفح. صدّر نسخة بشكل دوري، ويمكنك أيضًا استيراد ملف JSON من تطبيقك القديم.</p><div class="row"><button data-a="exp"><span class="btn-ic">${ic('dl')}</span>تصدير JSON</button><button data-a="imp"><span class="btn-ic">${ic('up')}</span>استيراد ملف</button></div><input type="file" id="file" accept=".json" hidden></div>
  ${dupCard()}${syncCard()}<div class="g card"><button class="bad" style="width:100%" data-a="reset">مسح كل البيانات</button></div>`}
@@ -385,14 +403,14 @@ function render(){nav();$('#v').innerHTML={today:vToday,lib:vLib,add:vAdd,quiz:v
  if(T==='today'){countUp();if(!TP.loaded&&AIc.key.trim()){TP.loaded=1;newTip()}}}
 /* ---------- المرحلة 1: المراجعة ---------- */
 let SS=null;
-function study(){const q=queue().map(c=>c.id);if(!q.length)return toast('لا توجد بطاقات مستحقة الآن');SS={q,i:0,shown:false};$('#sheet').classList.add('open');rs();if(S.set.auto)speak(S.cards.find(c=>c.id===q[0]).en)}
+function study(){const q=queue().map(c=>c.id);if(!q.length)return toast('لا توجد بطاقات مستحقة الآن');SS={q,i:0,shown:false};$('#sheet').classList.add('open');rs();if(S.set.auto)speak(S.cards.find(c=>c.id===q[0]).en,.9,'study')}
 function rs(){const sh=$('#sheet');if(SS.i>=SS.q.length){const W=(lg().words||[]).length;sh.innerHTML=`<div class="fc g"><div class="en" style="direction:rtl;font-size:30px">أحسنت!</div><p class="sub">انتهت مرحلة المراجعة</p>${W?`<button class="pri big" data-a="story">المرحلة ٢ ← اقرأ كلماتك في فقرة</button>`:''}<button class="big" data-a="close" style="width:100%">لاحقًا</button></div>`;return}
  const c=S.cards.find(x=>x.id===SS.q[SS.i]);
  sh.innerHTML=`<div style="max-width:560px;margin:0 auto"><div class="row" style="gap:14px"><button class="ib" data-a="close" style="flex:none">${ic('x')}</button><div class="bar"><i class="new" style="width:${SS.i/SS.q.length*100}%"></i></div></div></div>
  <div class="fc g" ${SS.shown?'':'data-a="show"'}><div class="pos">${esc(c.pos)} · ${SL[status(c)]}</div><div class="en">${esc(c.en)}</div><div><button class="ib" data-a="spk" data-w="${esc(c.en)}" style="width:54px;min-height:54px;border-radius:27px">${ic('spk')}</button></div>
  ${SS.shown?`<div class="ar">${esc(c.ar)}</div>${c.ex?`<div class="ex">${esc(c.ex)}</div>`:''}`:'<p class="sub">حاول تتذكر المعنى، ثم اضغط لإظهار الإجابة</p>'}</div>
  ${SS.shown?`<div class="gr">${[['نسيتها','var(--bad)',0],['صعبة','var(--warn)',1],['جيدة','var(--tint-deep)',2],['سهلة','var(--ok)',3]].map(([l,col,g])=>`<button data-a="gr" data-g="${g}" style="background:${col}">${l}<small>${lab(c,g)}</small></button>`).join('')}</div>`:`<div class="gr" style="grid-template-columns:1fr"><button class="pri" data-a="show">إظهار الإجابة</button></div>`}`}
-function gradeIt(g){const id=SS.q[SS.i],k=S.cards.findIndex(c=>c.id===id),c=S.cards[k],l=lg();if(!c.last)l.new++;l.rev++;l.words=l.words||[];if(!l.words.includes(id))l.words.push(id);S.cards[k]=apply(c,g);if(g===0)SS.q.push(id);SS.i++;SS.shown=false;save();rs();if(S.set.auto&&SS.i<SS.q.length)speak(S.cards.find(x=>x.id===SS.q[SS.i]).en)}
+function gradeIt(g){const id=SS.q[SS.i],k=S.cards.findIndex(c=>c.id===id),c=S.cards[k],l=lg();if(!c.last)l.new++;l.rev++;l.words=l.words||[];if(!l.words.includes(id))l.words.push(id);S.cards[k]=apply(c,g);if(g===0)SS.q.push(id);SS.i++;SS.shown=false;save();rs();if(S.set.auto&&SS.i<SS.q.length)speak(S.cards.find(x=>x.id===SS.q[SS.i]).en,.9,'study')}
 /* ---------- استعراض الكلمات التي روجعت اليوم ---------- */
 let RV={hide:0};
 const todayCards=()=>(lg().words||[]).map(id=>S.cards.find(c=>c.id===id)).filter(Boolean);
@@ -428,7 +446,7 @@ ${txt}`;
 /* ---------- نطق + ترجمة كلمة عند الضغط ---------- */
 const WT=new Map();
 async function wordTr(w,ctx){
- speak(w);
+ speak(w,.9,'study');
  const k=w.toLowerCase(),vs=[k,k.replace(/ies$/,'y'),k.replace(/(es|s|ed|d|ing)$/,''),k.replace(/(ing)$/,'e')];
  const c=S.cards.find(x=>vs.includes(x.en.toLowerCase().trim()));
  if(c)return toast(w+' = '+c.ar,0,4000);
@@ -602,7 +620,7 @@ async function csend(txt,re){if(CH.busy)return;const X=CH.mode==='explain';if(tx
   if(!X&&txt&&me&&me.r==='me'){let f=String(j.fix||'').trim();if(f.toLowerCase().replace(/[^a-z0-9 ]/g,'')===txt.toLowerCase().replace(/[^a-z0-9 ]/g,''))f='';me.fix=f;me.note=f?String(j.note||''):''}
   if(!X)(Array.isArray(j.used)?j.used:[]).forEach(w=>{const c=CH.words.find(x=>x.en.toLowerCase()===String(w).toLowerCase());if(c)CH.used.add(c.en)});
   const r=String(j.reply||'').trim();if(!r)throw new Error('رد فارغ');
-  CH.msgs.push({r:'ai',t:r,ar:String(j.ar||'')});if(CH.auto)speak(plain(r))
+  CH.msgs.push({r:'ai',t:r,ar:String(j.ar||'')});if(CH.auto)speak(plain(r),.9,'chat')
  }catch(e){CH.err=e.message==='nokey'?'أضف مفتاح API من الإعدادات':e.message}
  CH.busy=0;rchat()}
 function cmic(){if(CH.on){stopListen();return}
@@ -621,17 +639,17 @@ function qans(ok,c){if(ok)QZ.score++;else{QZ.wrong.push(c.en);const k=S.cards.fi
 /* ---------- events ---------- */
 let del=null;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='tab'){T=b.dataset.k;render()}
+ if(a==='tab'){T=b.dataset.k;VSUB=null;render()}
  else if(a==='study')study();
  else if(a==='close')closeSheet();
  else if(a==='show'&&SS&&!SS.shown){SS.shown=true;rs()}
  else if(a==='gr')gradeIt(+b.dataset.g);
- else if(a==='spk')speak(b.dataset.w);
+ else if(a==='spk')speak(b.dataset.w,.9,'study');
  else if(a==='tipnew')newTip();
  else if(a==='rvlist')rvList();
  else if(a==='rvhide'){RV.hide=!RV.hide;rvPaint()}
  else if(a==='rvmask')b.classList.toggle('mask');
- else if(a==='rvall'){const cs=todayCards();if(cs.length)speak(cs.map(c=>c.en).join('. . . '),.8)}
+ else if(a==='rvall'){const cs=todayCards();if(cs.length)speak(cs.map(c=>c.en).join('. . . '),.8,'study')}
  else if(a==='aiw')explainWord(b.dataset.id);
  else if(a==='lselon'){LSEL=new Set();render()}
  else if(a==='lseloff'){LSEL=null;render()}
@@ -648,7 +666,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='regen'){ST.gen=1;ST.err='';rstory()}
  else if(a==='cgen'){ST.gen=0;rstory()}
  else if(a==='tr'){ST.ar=!ST.ar;rstory()}
- else if(a==='spkall'){const s=spText();if(s)speak(plain(s.text),+b.dataset.r)}
+ else if(a==='spkall'){const s=spText();if(s)speak(plain(s.text),+b.dataset.r,$('#rdbox')?'speech':'story')}
  else if(a==='cpp'){const cs=selCards(),p=mkPrompt(cs,(($('#st-t')||{}).value||'').trim());try{await navigator.clipboard.writeText(p);toast('تم نسخ الطلب ✓')}catch(x){toast('تعذّر النسخ')}}
  else if(a==='stpaste'){const v=($('#st-m')||{}).value||'';if(!v.trim())return toast('الصق النص أولًا');try{setStory(v,selCards());ST.gen=0;rstory()}catch(x){toast('النص غير صالح')}}
  else if(a==='wsel'){const id=+b.dataset.id;ST.sel=ST.sel||new Set(wordCards().map(c=>c.id));if(ST.sel.has(id))ST.sel.delete(id);else ST.sel.add(id);if(ST.sel.size>=wordCards().length)ST.sel=null;rstory()}
@@ -677,8 +695,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   catch(x){errMsg=x.message}
   if(added){save();toast(`تمت إضافة ${added} كلمة تلقائيًا ✓`+(added<N?(errMsg?' (توقف بسبب خطأ)':' (هذا كل ما وجدته في النص)'):''),0,3200);T='lib';F='all';Q='';render()}
   else{toast(errMsg?'تعذّر الاستخراج: '+errMsg:'كل الكلمات المقترحة موجودة عندك بالفعل');b.disabled=false;b.textContent=o}}
- else if(a==='aiv'){AIc.v=b.dataset.k;saveAI();render()}
- else if(a==='ttstest'){warned=0;speak('Hello! This is how I will sound when I read your words.')}
+ else if(a==='aiv'){AIc.v=b.dataset.k;saveAI();const y=window.scrollY;render();window.scrollTo(0,y)}
+ else if(a==='vopen'){VSUB='voice';render()}
+ else if(a==='vback'){VSUB=null;render()}
+ else if(a==='vsec'){const k=b.dataset.k,v=b.dataset.v;AIc.vs=AIc.vs||{};if(v)AIc.vs[k]=v;else delete AIc.vs[k];saveAI();
+  const r=b.closest('.vrow');if(r)r.querySelectorAll('[data-a=vsec]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  const c=$('#vaiCnt');if(c)c.textContent=VSEC.filter(([kk])=>vsAI(kk)).length+' AI'}
+ else if(a==='vall'){const v=b.dataset.v;AIc.v=v;AIc.vs={};saveAI();const y=window.scrollY;render();window.scrollTo(0,y)}
+ else if(a==='ttstest'){if(!ttsKey())return toast('أضف مفتاح Gemini للصوت الأول — أو بدّل مزوّد الذكاء الاصطناعي لـ Gemini');warned=0;speak('Hello! This is how I will sound when I read your words.',.9,null,true)}
  else if(a==='cmode'){CH.mode=b.dataset.k;rchat(1)}
  else if(a==='ctp'){CH.topic=b.dataset.t;rchat(1)}
  else if(a==='csrc'){CH.src=b.dataset.k;rchat(1)}
@@ -688,17 +712,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='cretry'){const l=CH.msgs[CH.msgs.length-1];csend(l&&l.r==='me'?l.t:null,1)}
  else if(a==='cnew'){abortListen();try{stopS()}catch(x){}CH=Object.assign(CH0(),{topic:CH.topic,src:CH.src,mode:CH.mode});rchat()}
  else if(a==='ctr'){const m=CH.msgs[+b.dataset.i];m.show=!m.show;rchat(1)}
- else if(a==='cspk')speak(plain(CH.msgs[+b.dataset.i].t));
+ else if(a==='cspk')speak(plain(CH.msgs[+b.dataset.i].t),.9,'chat');
  else if(a==='cauto'){CH.auto=!CH.auto;rchat(1)}
  else if(a==='chw'){if(CH.mode==='explain'){const c=CH.words.find(x=>String(x.id)===b.dataset.id);if(c)csend('اشرح لي كلمة '+c.en+' بالتفصيل');return}const c=S.cards.find(x=>x.id==b.dataset.id);if(c)toast(c.en+' = '+c.ar)}
  else if(a==='qm'){QZ.mode=b.dataset.k;render()}
- else if(a==='qstart'){if(S.cards.length<(QZ.mode==='spell'||QZ.mode==='sent'?1:4))return toast('أضف 4 كلمات على الأقل');QZ={...QZ,stage:'run',items:shuf(S.cards).slice(0,QZ.n),i:0,score:0,wrong:[],fb:null,hint:'',draft:'',busy:0};render();if(QZ.mode==='spell')speak(QZ.items[0].en)}
+ else if(a==='qstart'){if(S.cards.length<(QZ.mode==='spell'||QZ.mode==='sent'?1:4))return toast('أضف 4 كلمات على الأقل');QZ={...QZ,stage:'run',items:shuf(S.cards).slice(0,QZ.n),i:0,score:0,wrong:[],fb:null,hint:'',draft:'',busy:0};render();if(QZ.mode==='spell')speak(QZ.items[0].en,.9,'quiz')}
  else if(a==='qreset'){QZ.stage='setup';render()}
  else if(a==='qspkgen')qspkGen();
  else if(a==='qspkstory'){const s=lg().story;if(!s)return toast('ولّد فقرة من رحلة اليوم أولًا');const t=$('#cst');if(t)t.value=plain(s.text);CUST_T=s.title||'قراءة مخصصة';toast('تم تحميل الفقرة ✓')}
  else if(a==='qspkstart')qspkStart();
  else if(a==='opt'){const c=QZ.items[QZ.i],f=QZ.mode==='en-ar'?'ar':'en',ok=b.dataset.v===c[f];document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.v===c[f])o.classList.add('right');else if(o===b)o.classList.add('wrong')});qans(ok,c);setTimeout(qnext,900)}
- else if(a==='spcheck'){const c=QZ.items[QZ.i],ok=$('#sp').value.trim().toLowerCase()===c.en.toLowerCase();qans(ok,c);toast(ok?'صحيح ✓':'الصحيح: '+c.en);setTimeout(()=>{qnext();if(QZ.stage==='run')speak(QZ.items[QZ.i].en)},ok?600:1800)}
+ else if(a==='spcheck'){const c=QZ.items[QZ.i],ok=$('#sp').value.trim().toLowerCase()===c.en.toLowerCase();qans(ok,c);toast(ok?'صحيح ✓':'الصحيح: '+c.en);setTimeout(()=>{qnext();if(QZ.stage==='run')speak(QZ.items[QZ.i].en,.9,'quiz')},ok?600:1800)}
  else if(a==='snhint'){const c=QZ.items[QZ.i];QZ.draft=(($('#sn')||{}).value||'');if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');QZ.busy=1;render();
   try{const j=jparse(await ai(`An Arabic-speaking English learner (B1-B2) must write one sentence using the word "${c.en}" (${c.ar}). Give a helpful hint WITHOUT writing a full sentence for them: 2-3 common collocations, a sentence starter, and one grammar tip (e.g. which preposition or verb form to use). Write it in short Arabic lines, keeping English words in English. Return ONLY valid JSON, no markdown fences: {"hint":""} (use \\n for line breaks)`));QZ.hint=String(j.hint||'')}catch(x){toast('تعذّر التلميح: '+x.message)}
   QZ.busy=0;render()}
