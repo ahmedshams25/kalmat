@@ -74,6 +74,7 @@ nav button.on{background:var(--raised);color:var(--tint);font-weight:700}
 .pass mark,.rd mark{background:var(--hl);color:inherit;border-radius:6px;padding:0 3px;font-weight:700}
 .passar{font-size:17px;line-height:1.9;margin-top:14px;padding-top:14px;border-top:1px solid var(--stroke);white-space:pre-line}
 .chip{display:inline-block;padding:4px 12px;margin:3px;border-radius:12px;background:var(--glass2);border:1px solid var(--stroke);font-size:14px;direction:ltr}
+.chip.on{background:var(--tint);color:var(--pri-fg);border-color:var(--tint);font-weight:700}
 /* ---------- إعدادات الصوت ---------- */
 .vrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--stroke);flex-wrap:wrap}
 .vrow.first{border-top:0}
@@ -99,6 +100,16 @@ nav button.on{background:var(--raised);color:var(--tint);font-weight:700}
 .mic.sm{width:46px;min-height:46px;margin:0;flex:none}.mic.sm svg.i{width:22px;height:22px}
 .sbar{position:sticky;bottom:8px;padding:14px;text-align:center;margin-top:12px;z-index:5}
 .sw{width:48px;min-height:48px;padding:0;border-radius:16px}
+/* ---------- الدروس ---------- */
+.ltxt{font-size:17px;line-height:1.95;direction:ltr;text-align:left;white-space:pre-line}
+.lar{font-size:15px;line-height:1.9;margin-top:12px;padding-top:12px;border-top:1px solid var(--stroke)}
+.lstep{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.lstep .n{width:26px;height:26px;font-size:12px;border-radius:8px}
+.lopt{width:100%;text-align:start;margin-bottom:8px;min-height:46px;font-size:15px;line-height:1.6;padding:10px 14px;border-radius:12px;display:block}
+.lopt.right{background:color-mix(in srgb,var(--ok) 20%,var(--glass2));border-color:var(--ok);font-weight:700}
+.lopt.wrong{background:color-mix(in srgb,var(--bad) 18%,var(--glass2));border-color:var(--bad)}
+.lq{font-weight:700;margin-bottom:8px;line-height:1.7}
+.lsc{font-size:36px;font-weight:800;line-height:1}
 /* ---------- مستوى الإتقان (إحصائيات حيّة) ---------- */
 .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .mh .pill{font-size:12px;padding:4px 12px;border-radius:20px;background:var(--glass2);border:1px solid var(--stroke);color:var(--sub)}
@@ -186,7 +197,7 @@ nav button{transition:background .25s,color .25s}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
-const P={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lib:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/>',add:'<path d="M12 5v14M5 12h14"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',spk:'<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',del:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',chat:'<path d="M5 6h14a1 1 0 011 1v8a1 1 0 01-1 1h-7l-4 4v-4H5a1 1 0 01-1-1V7a1 1 0 011-1z"/>',ai:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',play:'<path d="M8 6l10 6-10 6z"/>',dl:'<path d="M12 4v9M8 9l4 4 4-4M5 19h14"/>',up:'<path d="M12 19v-9M8 14l4-4 4 4M5 4h14"/>',syn:'<path d="M20 12a8 8 0 01-13.6 5.7M4 12a8 8 0 0113.6-5.7"/><path d="M20 5v4h-4M4 19v-4h4"/>',pen:'<path d="M4 20l4.5-1L19 8.5a2 2 0 00-3-3L5.5 16z"/>',gauge:'<path d="M5 16a7 7 0 1114 0"/><path d="M12 16l3.5-4.5"/>',route:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a4 4 0 010 8H10a4 4 0 000 8h7"/>',usr:'<circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0113 0"/>',ck:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+const P={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lib:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/>',add:'<path d="M12 5v14M5 12h14"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',spk:'<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',del:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',chat:'<path d="M5 6h14a1 1 0 011 1v8a1 1 0 01-1 1h-7l-4 4v-4H5a1 1 0 01-1-1V7a1 1 0 011-1z"/>',ai:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',play:'<path d="M8 6l10 6-10 6z"/>',dl:'<path d="M12 4v9M8 9l4 4 4-4M5 19h14"/>',up:'<path d="M12 19v-9M8 14l4-4 4 4M5 4h14"/>',syn:'<path d="M20 12a8 8 0 01-13.6 5.7M4 12a8 8 0 0113.6-5.7"/><path d="M20 5v4h-4M4 19v-4h4"/>',pen:'<path d="M4 20l4.5-1L19 8.5a2 2 0 00-3-3L5.5 16z"/>',gauge:'<path d="M5 16a7 7 0 1114 0"/><path d="M12 16l3.5-4.5"/>',route:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a4 4 0 010 8H10a4 4 0 000 8h7"/>',usr:'<circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0113 0"/>',lessons:'<path d="M12 6.5C10 4.8 7 4.3 4 4.8v13.4c3-.5 6 0 8 1.8 2-1.8 5-2.3 8-1.8V4.8c-3-.5-6 0-8 1.7z"/><path d="M12 6.5V20"/>',ck:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 const DEF={cards:[],log:{},sph:[],set:{newLimit:10,auto:true,theme:'dark'}};
 let S;try{S=JSON.parse(localStorage.getItem('vocab.v2'))}catch(e){}
@@ -207,7 +218,7 @@ const lg=()=>S.log[today()]||(S.log[today()]={rev:0,new:0});
 const status=c=>!c.last?'new':c.ivl>=21?'mastered':'learning';
 const SL={new:'جديدة',learning:'قيد التعلّم',mastered:'متقنة'};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-function dspeak(t,r=.9){try{try{speechSynthesis.cancel()}catch(e){}const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+function dspeak(t,r=.9,lang){try{try{speechSynthesis.cancel()}catch(e){}const u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-US';u.rate=r;speechSynthesis.speak(u)}catch(e){}}
 const DTM='gemini-3.1-flash-tts-preview',SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=',AU=new Audio(),TC=new Map();let sid=0,warned=0;
 document.addEventListener('click',()=>{if(!AU._u){AU._u=1;AU.src=SIL;AU.play().catch(()=>{})}},{once:true});
 const ttsKey=()=>(AIc.p==='gemini'?AIc.key:AIc.gkey||'').trim();
@@ -218,9 +229,9 @@ async function ttsFetch(text,slow){const k=ttsKey();if(!k)throw new Error('nokey
  const d=await r.json();if(d.error)throw new Error(d.error.message);const q=d.candidates[0].content.parts.find(x=>x.inlineData).inlineData;
  return URL.createObjectURL(pcmWav(q.data,+((/rate=(\d+)/.exec(q.mimeType||''))||[])[1]||24000))}
 const vsAI=sec=>{const s=sec&&AIc.vs?AIc.vs[sec]:'';return (s||AIc.v)==='ai'};
-function speak(t,r=.9,sec,force){stopS();if((force||vsAI(sec))&&ttsKey()){const id=sid,slow=r<.8,key=(AIc.vn||'Kore')+'|'+(AIc.tm||'')+'|'+slow+'|'+t;
-  (async()=>{try{let u=TC.get(key);if(!u){u=await ttsFetch(t,slow);TC.set(key,u);if(TC.size>80){const f=TC.keys().next().value;URL.revokeObjectURL(TC.get(f));TC.delete(f)}}if(id!==sid)return;AU.src=u;await AU.play()}catch(e){if(id!==sid)return;if(!warned){warned=1;const why=e.message==='nokey'?'مفتاح Gemini غير موجود':/quota|rate|429/i.test(e.message)?'تجاوزت حد الاستخدام':'تعذّر الاتصال';toast('الصوت الذكي غير متاح ('+why+') — صوت الجهاز',0,2500)}dspeak(t,r)}})();return}
- dspeak(t,r)}
+function speak(t,r=.9,sec,force,lang){stopS();if((force||vsAI(sec))&&ttsKey()){const id=sid,slow=r<.8,key=(AIc.vn||'Kore')+'|'+(AIc.tm||'')+'|'+slow+'|'+t;
+  (async()=>{try{let u=TC.get(key);if(!u){u=await ttsFetch(t,slow);TC.set(key,u);if(TC.size>80){const f=TC.keys().next().value;URL.revokeObjectURL(TC.get(f));TC.delete(f)}}if(id!==sid)return;AU.src=u;await AU.play()}catch(e){if(id!==sid)return;if(!warned){warned=1;const why=e.message==='nokey'?'مفتاح Gemini غير موجود':/quota|rate|429/i.test(e.message)?'تجاوزت حد الاستخدام':'تعذّر الاتصال';toast('الصوت الذكي غير متاح ('+why+') — صوت الجهاز',0,2500)}dspeak(t,r,lang)}})();return}
+ dspeak(t,r,lang)}
 let tt;function toast(m,undo,ms){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button data-a="undo">تراجع</button>':'');t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||(undo?5000:2200))}
 function theme(){const t=S.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 /* ---------- الخلفية (ألوان / صورة) — محلية فقط ---------- */
@@ -269,7 +280,7 @@ function dupCard(){const n=dupCount();
  return `<div class="g card"><b>الكلمات المكررة</b><p class="tip" style="margin:6px 0 12px">${n?`تم العثور على ${n} كلمة مكررة. سيتم الاحتفاظ بالنسخة الأكثر مراجعة، ودمج المعاني والأمثلة المختلفة فيها.`:'لا توجد كلمات مكررة'}</p><button class="${n?'bad':''}" style="width:100%;${n?'':'opacity:.5'}" data-a="dedupe" ${n?'':'disabled'}>حذف المكرر${n?' ('+n+')':''}</button></div>`}
 /* ---------- views ---------- */
 let T='today',F='all',Q='',QZ={stage:'setup',mode:'en-ar',n:10},AM='one',LSEL=null,VSUB=null;
-const TABS=[['today','اليوم'],['lib','المكتبة'],['add','إضافة'],['quiz','اختبار'],['chat','محادثة'],['set','الإعدادات']];
+const TABS=[['today','اليوم'],['lib','المكتبة'],['add','إضافة'],['quiz','اختبار'],['lessons','دروس'],['chat','محادثة']];
 const TIPS=['اكتب جملة من تأليفك لكل كلمة جديدة — الحفظ بالسياق أقوى بكثير من الحفظ المعزول.','٥ دقائق يوميًا أفضل من ساعة في الأسبوع. الانتظام هو السر.','انطق الكلمة بصوت عالٍ بعد سماعها؛ النطق يثبّت الكلمة في الذاكرة.','أضف الكلمة مع مثال واحد على الأقل وتعلّم الكلمات المركبة (collocations) مثل make a decision.','لا تضف أكثر من ١٠ كلمات جديدة يوميًا؛ الجودة قبل الكمية.'];
 function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" class="${T===k?'on':''}">${ic(k)}<span>${l}</span></button>`).join('')}
 const spark=a=>{if(a.length<2)return '';const w=300,h=96,p=16,xs=i=>p+i*(w-2*p)/(a.length-1),ys=v=>h-p-(v/100)*(h-2*p);
@@ -335,7 +346,7 @@ Return ONLY valid JSON, no markdown fences: {"title":"اسم القاعدة با
  TP.busy=0;paintTip()}
 function vToday(){const q=queue(),l=lg(),m=S.cards.filter(c=>status(c)==='mastered').length,n=S.cards.filter(c=>!c.last).length,t=S.cards.length,lr=t-m-n,wk=weekData();
  const tot=l.rev+q.length,p=tot?Math.round(l.rev/tot*100):0,C=2*Math.PI*42;
- return `<div class="uhdr"><div style="flex:1;min-width:0"><h1 style="margin:0">أهلاً</h1><p class="sub" style="margin:2px 4px 0">${q.length?`عندك ${q.length} بطاقة جاهزة للمراجعة`:'خلّصت مراجعة اليوم — برافو!'}</p></div><div class="ava" data-a="avapick" title="صورتك — اضغط للتغيير">${AVA?`<img src="${AVA}" alt="">`:ic('usr')}</div></div><input type="file" id="avaf" accept="image/*" hidden>
+ return `<div class="uhdr"><div style="flex:1;min-width:0"><h1 style="margin:0">أهلاً</h1><p class="sub" style="margin:2px 4px 0">${q.length?`عندك ${q.length} بطاقة جاهزة للمراجعة`:'خلّصت مراجعة اليوم — برافو!'}</p></div><button class="ib" data-a="tab" data-k="set" title="الإعدادات" style="border-radius:50%">${ic('set')}</button><div class="ava" data-a="avapick" title="صورتك — اضغط للتغيير">${AVA?`<img src="${AVA}" alt="">`:ic('usr')}</div></div><input type="file" id="avaf" accept="image/*" hidden>
  <div class="g card" style="display:flex;align-items:center;gap:18px"><svg width="104" height="104" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--glass2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${p}%</text></svg>
  <div style="flex:1"><b style="font-size:19px">هدف اليوم</b><p class="sub" style="margin:4px 0 12px">تمت مراجعة ${l.rev} بطاقة</p><button class="pri big" data-a="study" ${q.length?'':'disabled'}><span class="btn-ic">${ic('play')}</span>ابدأ المراجعة</button></div></div>
  ${pipeCard(q)}${sphCard()}
@@ -369,7 +380,7 @@ function vQuiz(){if(QZ.stage==='setup'){return `<h1>اختبار</h1><p class="s
   body=opts.map(o=>`<button class="opt g" data-a="opt" data-v="${esc(o)}" style="${f==='en'?'direction:ltr':''}">${esc(o)}</button>`).join('')}
  return `<h1>سؤال ${QZ.i+1}/${QZ.items.length}</h1><div class="bar" style="margin:8px 0 16px"><i class="new" style="width:${QZ.i/QZ.items.length*100}%"></i></div><div class="g card" style="text-align:center"><div class="en" style="${m==='ar-en'?'direction:rtl':''}">${m==='en-ar'||m==='sent'?esc(c.en):m==='ar-en'?esc(c.ar):'Aa'}</div></div>${body}`}
 function aiCard(){return `<div class="g card"><b>الذكاء الاصطناعي (الفقرات والمحادثة والشرح والتقييم والنصائح)</b><p class="tip" style="margin:6px 0">تحتاج مفتاح API لتوليد الفقرة والمحادثة وشرح الكلمات وتحليل النطق وتصحيح الجمل والنصائح. يُحفظ على هذا الجهاز فقط ولا يُزامَن ولا يُصدَّر في النسخة الاحتياطية.</p><div class="seg">${[['anthropic','Claude'],['gemini','Gemini']].map(([k,l])=>`<button data-a="aip" data-k="${k}" class="${AIc.p===k?'on':''}">${l}</button>`).join('')}</div><label>مفتاح API</label><input id="aik" type="password" dir="ltr" autocomplete="off" value="${esc(AIc.key)}"><label>اسم النموذج (اختياري)</label><input id="aim" dir="ltr" placeholder="${DM[AIc.p]}" value="${esc(AIc.model)}"></div>`}
-const VSEC=[['study','الكلمات والمراجعة','نطق الكلمات في بطاقات المراجعة والمكتبة'],['story','الفقرة والسياق','قراءة فقرة اليوم كاملة — استمع وببطء'],['speech','اختبار النطق','أزرار السماع داخل شاشة اختبار النطق'],['quiz','الاختبار','كلمات اختبار الإملاء والتكوين'],['chat','المحادثة','نطق ردود الذكاء الاصطناعي تلقائيًا أو عند الطلب']];
+const VSEC=[['study','الكلمات والمراجعة','نطق الكلمات في بطاقات المراجعة والمكتبة'],['story','الفقرة والسياق','قراءة فقرة اليوم كاملة — استمع وببطء'],['speech','اختبار النطق','أزرار السماع داخل شاشة اختبار النطق'],['quiz','الاختبار','كلمات اختبار الإملاء والتكوين'],['lessons','الدروس','استماع فقرات الدروس والكلمات المشروحة'],['chat','المحادثة','نطق ردود الذكاء الاصطناعي تلقائيًا أو عند الطلب']];
 function voiceCard(){const n=VSEC.filter(([k])=>vsAI(k)).length;
  return `<div class="g card"><div class="vhead"><b>صوت النطق</b><span class="chip">${n?n+' قسم AI':'كله جهاز'}</span></div><p class="tip" style="margin:6px 0 12px">لكل قسم صوته الخاص — صوت الجهاز مجاني وسريع، وصوت AI (Gemini) أطبع وأقرب للبشري لكنه بيستهلك كريدت.</p><button style="width:100%" data-a="vopen"><span class="btn-ic">${ic('gauge')}</span>إعدادات الصوت لكل قسم</button></div>`}
 function vVoice(){const n=VSEC.filter(([k])=>vsAI(k)).length,aiOn=VSEC.some(([k])=>vsAI(k)),vs=AIc.vs||{};
@@ -384,7 +395,7 @@ function bgCard(){const b=BG,sel=JSON.stringify(b.c);
  ${b.t==='color'?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">${BGP.map((p,i)=>`<button class="sw" data-a="bgp" data-i="${i}" style="background:linear-gradient(135deg,${p[0]} 0%,${p[1]} 50%,${p[2]} 100%);outline:${sel===JSON.stringify(p)?'3px solid var(--tint)':'1px solid var(--stroke)'};outline-offset:2px"></button>`).join('')}</div><div class="row"><div><label>الأساس</label><input type="color" id="bgc0" value="${b.c[0]}"></div><div><label>لون ١</label><input type="color" id="bgc1" value="${b.c[1]}"></div><div><label>لون ٢</label><input type="color" id="bgc2" value="${b.c[2]}"></div></div>`:''}
  ${b.t==='image'?`<button style="width:100%;margin-top:12px" data-a="bgimg">${b.img?'تغيير الصورة':'اختر صورة من جهازك'}</button><input type="file" id="bgf" accept="image/*" hidden>${b.img?`<label>تعتيم الصورة (لتحسين وضوح النص)</label><input type="range" id="bgd" min="0" max="80" value="${b.dim}"><button class="bad" style="width:100%;margin-top:12px" data-a="bgt" data-k="default">إزالة الصورة</button>`:''}`:''}
  <p class="tip" style="margin-top:10px">الخلفية تُحفظ على هذا الجهاز فقط، ويتغيّر لون النص تلقائيًا ليناسبها.</p></div>`}
-function vSet(){if(VSUB==='voice')return vVoice();const s=S.set;return `<h1>الإعدادات</h1><div class="g card"><label>المظهر</label><div class="seg">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button data-a="th" data-k="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div><label>كلمات جديدة يوميًا</label><input id="nl" type="number" min="1" max="50" value="${s.newLimit}"><label>نطق الكلمة تلقائيًا في المراجعة</label><div class="seg"><button data-a="auto" data-k="1" class="${s.auto?'on':''}">مفعّل</button><button data-a="auto" data-k="0" class="${!s.auto?'on':''}">متوقف</button></div></div>
+function vSet(){if(VSUB==='voice')return vVoice();const s=S.set;return `<div class="row" style="gap:10px;margin:6px 0 12px"><button class="ib" data-a="tab" data-k="today" style="flex:none" title="رجوع">${ic('x')}</button><h1 style="margin:0;flex:1;font-size:26px">الإعدادات</h1></div><div class="g card"><label>المظهر</label><div class="seg">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button data-a="th" data-k="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div><label>كلمات جديدة يوميًا</label><input id="nl" type="number" min="1" max="50" value="${s.newLimit}"><label>نطق الكلمة تلقائيًا في المراجعة</label><div class="seg"><button data-a="auto" data-k="1" class="${s.auto?'on':''}">مفعّل</button><button data-a="auto" data-k="0" class="${!s.auto?'on':''}">متوقف</button></div></div>
  ${bgCard()}${aiCard()}${voiceCard()}
  <div class="g card"><b>نسخة احتياطية</b><p class="tip" style="margin:6px 0 12px">بياناتك محفوظة على هذا المتصفح. صدّر نسخة بشكل دوري، ويمكنك أيضًا استيراد ملف JSON من تطبيقك القديم.</p><div class="row"><button data-a="exp"><span class="btn-ic">${ic('dl')}</span>تصدير JSON</button><button data-a="imp"><span class="btn-ic">${ic('up')}</span>استيراد ملف</button></div><input type="file" id="file" accept=".json" hidden></div>
  ${dupCard()}${syncCard()}<div class="g card"><button class="bad" style="width:100%" data-a="reset">مسح كل البيانات</button></div>`}
@@ -399,7 +410,7 @@ function initReveal(){if(matchMedia('(prefers-reduced-motion: reduce)').matches|
  if(RIO)RIO.disconnect();
  RIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');RIO.unobserve(en.target)}})},{rootMargin:'0px 0px -4% 0px',threshold:0});
  els.forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--rd',(i<3?i*80:0)+'ms');RIO.observe(el)})}
-function render(){nav();$('#v').innerHTML={today:vToday,lib:vLib,add:vAdd,quiz:vQuiz,chat:vChat,set:vSet}[T]();if(T!==lastT){lastT=T;initReveal()}window.scrollTo(0,T==='chat'&&CH.stage==='chat'?1e9:0);
+function render(){nav();$('#v').innerHTML={today:vToday,lib:vLib,add:vAdd,quiz:vQuiz,lessons:vLessons,chat:vChat,set:vSet}[T]();if(T!==lastT){lastT=T;initReveal()}window.scrollTo(0,T==='chat'&&CH.stage==='chat'?1e9:0);
  if(T==='today'){countUp();if(!TP.loaded&&AIc.key.trim()){TP.loaded=1;newTip()}}}
 /* ---------- المرحلة 1: المراجعة ---------- */
 let SS=null;
@@ -518,7 +529,7 @@ function rspeak(){const sh=$('#sheet'),s=spText(),head=`<div class="wrap"><div c
  const hv=SP.on||SP.heard?`<div class="g card" style="direction:ltr;text-align:center;margin-top:12px"><small class="tip">سمعتك:</small><div id="heard" style="font-size:16px;max-height:140px;overflow:auto">${esc(SP.heard)||'…'}</div></div>`:'';
  sh.innerHTML=head+`<div class="g card" style="margin-top:12px"><div class="pos" style="text-align:right">${esc(s.topic)}</div><b style="font-size:21px;direction:ltr;display:block;text-align:left;margin:4px 0 8px">${esc(s.title)}</b><div class="rd" id="rdbox" style="font-size:21px;line-height:2.1"><div id="rdslide">${hl(s.text)}</div></div></div>
  <div class="row" style="margin-top:12px;align-items:center"><button class="ib" data-a="spkall" data-r=".9" title="استمع">${ic('spk')}</button><button data-a="spkall" data-r=".65" style="flex:none;min-height:40px;padding:0 12px;font-size:13px">ببطء</button><select id="tspd" style="flex:none;width:auto;min-width:130px">${[['90','بطيء'],['130','عادي'],['180','سريع']].map(([v,l])=>`<option value="${v}" ${+v===TSP?'selected':''}>التمرير: ${l}</option>`).join('')}</select></div>${hv}
- <div class="g sbar"><button class="mic ${SP.on?'on':''}" data-a="mic">${ic(SP.on?'stop':'mic')}</button><p class="tip" style="margin-top:10px">${SP.on?'ابدأ القراءة بهدوء — التمرير بيبدأ بعد ٥ ثواني، ولما تخلص اضغط الإيقاف':'اقرأ الفقرة كاملة بصوتك: اضغط الميكروفون وابدأ خلال ٥ ثواني قبل ما التمرير يتحرك'}</p></div></div>`}
+ <div class="g sbar"><button class="mic ${SP.on?'on':''}" data-a="mic">${ic(SP.on?'stop':'mic')}</button><p class="tip" style="margin-top:10px">${SP.on?'ابدأ القراءة بهدوء — التمرير بيبدأ بعد ١٥ ثانية، ولما تخلص اضغط الإيقاف':'اقرأ الفقرة كاملة بصوتك: اضغط الميكروفون وابدأ خلال ١٥ ثانية قبل ما التمرير يتحرك'}</p></div></div>`}
 async function analyze(){const s=spText(),r=evalS(s.text,SP.heard),miss=r.E.filter(x=>!x.ok).map(x=>x.w.replace(/[^A-Za-z']/g,'')).filter(Boolean);
  SP.r=r;SP.ai=null;SP.err='';
  if(!SP.rec){SP.rec={at:Date.now(),title:String(s.title||''),n:r.E.length};S.sph.push(SP.rec)}
@@ -563,7 +574,7 @@ function rollStart(sp=0){const box=$('#rdbox'),sl=$('#rdslide');if(!box||!sl)ret
  sl.style.transform='translateY('+(-dist).toFixed(1)+'px)'}
 function rollStop(){TLID++;TLrun=0;TLstarted=0;const sl=$('#rdslide');if(sl){sl.style.transition='none';sl.style.transform=''}}
 function setTpw(v){saveTpw(v);let p=0;const sl=$('#rdslide'),box=$('#rdbox');if(SP&&SP.on&&sl&&box){const dist=sl.offsetHeight-box.clientHeight;if(dist>0)p=Math.min(1,Math.max(0,rollPx(sl)/dist))}TLID++;TLrun=0;rspeak();if(SP&&SP.on)rollStart(p)}
-let TLID=0,TLrun=0,TLstarted=0;const LEAD=5;
+let TLID=0,TLrun=0,TLstarted=0;const LEAD=15;
 function mic(){if(SP.on){SP.keep=0;stopListen();rollStop();return}
  SP.heard='';SP.base='';SP.r=null;SP.ai=null;SP.err='';SP.keep=1;SP.on=1;SP.fails=0;SP.rec=null;TLstarted=0;
  const run=()=>{const ok=listen(t=>{if(!SP)return;SP.heard=(SP.base+' '+t).trim();const h=$('#heard');if(h){h.textContent=SP.heard||'…';h.scrollTop=1e9}},(t,err)=>{if(!SP)return;SP.base=(SP.base+' '+(t||'')).trim();if(t)SP.fails=0;else SP.fails++;
@@ -571,9 +582,9 @@ function mic(){if(SP.on){SP.keep=0;stopListen();rollStop();return}
    SP.on=0;SP.keep=0;SP.heard=SP.base;if(SP.heard.split(/\s+/).filter(Boolean).length<3){toast(micMsg(err));rspeak()}else analyze()},1);
   if(!ok){SP.on=0;SP.keep=0;rspeak()}};
  run();rspeak();rollStart()}
-function closeSheet(){rollStop();CUST=null;abortListen();try{stopS()}catch(e){}SP=null;SS=null;$('#sheet').classList.remove('open');render()}
+function closeSheet(){rollStop();CUST=null;abortListen();try{stopS()}catch(e){}SP=null;SS=null;LSH=null;$('#sheet').classList.remove('open');render()}
 /* ---------- محادثة مع الذكاء الاصطناعي (محادثة حرة + شرح الكلمات) ---------- */
-const CH0=()=>({mode:'talk',stage:'setup',topic:'',cw:'',src:'learning',words:[],msgs:[],used:new Set(),draft:'',busy:0,on:0,err:'',auto:true});
+const CH0=()=>({mode:'talk',stage:'setup',topic:'',cw:'',src:'learning',words:[],pick:new Set(),msgs:[],used:new Set(),draft:'',busy:0,on:0,err:'',auto:true});
 let CH=CH0();
 const CT=['Job interview','Travel & airports','Restaurant','Doctor visit','Technology news','Shopping','Making friends'];
 const poolW=src=>src==='today'?(lg().words||[]).map(id=>S.cards.find(c=>c.id===id)).filter(Boolean):src==='all'?S.cards.slice():S.cards.filter(c=>status(c)==='learning');
@@ -591,13 +602,16 @@ Conversation so far:
 ${CH.msgs.slice(-12).map(m=>(m.r==='ai'?'Teacher: ':'Learner: ')+m.t).join('\n')||'(none yet)'}
 Return ONLY valid JSON, no markdown fences: {"reply":"your full answer (use \\n for line breaks inside the string)"}`};
 function usedLocal(t){const H=t.split(/\s+/).map(norm).filter(Boolean);CH.words.forEach(c=>{const k=c.en.split(/\s+/).map(norm).filter(x=>x.length>2);if(k.length&&k.every(x=>H.some(h=>h.startsWith(x.slice(0,Math.max(3,x.length-2))))))CH.used.add(c.en)})}
-function vChat(){const X=CH.mode==='explain';
- if(CH.stage!=='chat'){const n=poolW(CH.src).length;return `<h1>محادثة</h1><p class="sub">${X?'اسأل الذكاء الاصطناعي عن معاني الكلمات واستخداماتها.':'تكلّم مع الذكاء الاصطناعي واستخدم كلماتك في حوار حقيقي.'}</p>
+function vChat(){const X=CH.mode==='explain',pick=CH.pick||(CH.pick=new Set()),pw=poolW(CH.src);
+ if(CH.stage!=='chat'){const n=pw.length;
+ return `<h1>محادثة</h1><p class="sub">${X?'اختار الكلمات اللي عايز تشرحها بنفسك — مش هتختار تلقائي.':'تكلّم مع الذكاء الاصطناعي واستخدم كلماتك في حوار حقيقي.'}</p>
  <div class="g card"><div class="seg">${[['talk','محادثة حرة'],['explain','شرح الكلمات']].map(([k,l])=>`<button data-a="cmode" data-k="${k}" class="${CH.mode===k?'on':''}">${l}</button>`).join('')}</div>
- ${X?`<label>كلمة أو عبارة تريد شرحها (اختياري)</label><input id="cw" dir="ltr" value="${esc(CH.cw)}" placeholder="مثلاً: resilient — أو اتركه فارغًا لاختيار كلمات من مكتبتك">`
+ ${X?`<label>أو اكتب كلمة/عبارة معينة (اختياري — لو كتبتها هتتشرح لوحدها)</label><input id="cw" dir="ltr" value="${esc(CH.cw)}" placeholder="مثلاً: resilient">
+ <div class="vhead" style="margin-top:14px"><b style="font-size:15px">اختار من مكتبتك</b><span class="chip" style="margin:0" id="cpickN">${pick.size} مختارة</span></div>
+ <div style="margin:8px 0">${pw.length?pw.slice(0,60).map(c=>`<span class="chip ${pick.has(c.id)?'on':''}" data-a="cpick" data-id="${c.id}" style="cursor:pointer">${esc(c.en)}</span>`).join(''):'<p class="tip">مفيش كلمات في الاختيار ده.</p>'}</div>`
  :`<label>موضوع المحادثة</label><input id="ct" dir="ltr" value="${esc(CH.topic)}" placeholder="مثلاً: job interview — أو اتركه فارغًا"><div style="margin-top:8px">${CT.map(t=>`<span class="chip" data-a="ctp" data-t="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('')}</div>`}
- <label>${X?'أو اختر كلمات من مكتبتك':'الكلمات المستخدمة في المحادثة'}</label><div class="seg">${[['learning','قيد التعلّم'],['today','كلمات اليوم'],['all','كل الكلمات']].map(([k,l])=>`<button data-a="csrc" data-k="${k}" class="${CH.src===k?'on':''}">${l}</button>`).join('')}</div>
- <p class="tip">${n?`متاح ${n} كلمة — سيتم اختيار ${Math.min(X?5:8,n)} منها عشوائيًا.`:'لا توجد كلمات في هذا الاختيار.'}</p>
+ <label>${X?'تصفية كلمات المكتبة':'الكلمات المستخدمة في المحادثة'}</label><div class="seg">${[['learning','قيد التعلّم'],['today','كلمات اليوم'],['all','كل الكلمات']].map(([k,l])=>`<button data-a="csrc" data-k="${k}" class="${CH.src===k?'on':''}">${l}</button>`).join('')}</div>
+ <p class="tip">${n?(X?`متاح ${n} كلمة — دوس على الكلمات اللي عايز تشرحها، والشرح هيبدأ بيها بس.`:`متاح ${n} كلمة — سيتم اختيار ${Math.min(8,n)} منها عشوائيًا.`):'لا توجد كلمات في هذا الاختيار.'}</p>
  ${AIc.key.trim()?'':'<p class="tip" style="color:var(--bad)">أضف مفتاح API من الإعدادات أولًا.</p>'}
  <button class="pri big" style="margin-top:12px" data-a="cstart">${X?'ابدأ الشرح':'ابدأ المحادثة'}</button></div>`}
  const msgs=CH.msgs.map((m,i)=>m.r==='ai'?(X?`<div class="msg ai xp"><div>${fmt(m.t)}</div></div>`:`<div class="msg ai"><div>${hl(m.t)}</div><div class="row" style="gap:6px;margin-top:6px;justify-content:flex-start"><button class="ib" style="min-height:34px;flex:none" data-a="cspk" data-i="${i}">${ic('spk')}</button><button style="min-height:34px;font-size:12px;flex:none" data-a="ctr" data-i="${i}">${m.show?'إخفاء':'ترجمة'}</button></div>${m.show&&m.ar?`<div style="direction:rtl;text-align:right;margin-top:8px;padding-top:8px;border-top:1px solid var(--stroke);font-size:15px">${esc(m.ar)}</div>`:''}</div>`)
@@ -610,7 +624,9 @@ function vChat(){const X=CH.mode==='explain';
  <div class="g cbar"><button class="mic sm ${CH.on?'on':''}" id="cmic" data-a="cmic">${ic(CH.on?'stop':'mic')}</button><input id="ci" dir="${X?'auto':'ltr'}" placeholder="${X?'اسأل عن أي كلمة…':'Type or speak in English…'}" value="${esc(CH.draft)}" autocomplete="off"><button class="pri" style="flex:none" data-a="csend" ${CH.busy?'disabled':''}>إرسال</button></div>`}
 function rchat(keep){if(T!=='chat')return;const y=window.scrollY;$('#v').innerHTML=vChat();window.scrollTo(0,keep||CH.stage!=='chat'?y:1e9);const i=$('#ci');if(i&&!CH.busy)i.focus({preventScroll:true})}
 function cstart(){const X=CH.mode==='explain',cw=(CH.cw||'').trim();if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');
- if(X&&cw)CH.words=[{id:0,en:cw,ar:''}];else{const p=poolW(CH.src);if(!p.length)return toast('لا توجد كلمات في هذا الاختيار');CH.words=shuf(p).slice(0,X?5:8)}
+ if(X&&cw)CH.words=[{id:0,en:cw,ar:''}];
+ else if(X){const p=[...(CH.pick||new Set())].map(id=>S.cards.find(c=>c.id===id)).filter(Boolean);if(!p.length)return toast('اختار كلمة واحدة على الأقل — أو اكتب كلمة فوق');CH.words=p}
+ else{const p=poolW(CH.src);if(!p.length)return toast('لا توجد كلمات في هذا الاختيار');CH.words=shuf(p).slice(0,8)}
  CH.auto=!X;CH.msgs=[];CH.used=new Set();CH.stage='chat';CH.err='';csend(null)}
 function explainWord(id){const c=S.cards.find(x=>x.id==id);if(!c)return;if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');abortListen();try{stopS()}catch(e){}
  CH=Object.assign(CH0(),{mode:'explain',auto:false,words:[c],topic:c.en,stage:'chat'});T='chat';render();csend(null)}
@@ -627,6 +643,115 @@ function cmic(){if(CH.on){stopListen();return}
  CH.on=1;const b0=$('#cmic');if(b0){b0.classList.add('on');b0.innerHTML=ic('stop')}
  const end=()=>{CH.on=0;const b=$('#cmic');if(b){b.classList.remove('on');b.innerHTML=ic('mic')}};
  if(!listen(t=>{CH.draft=t;const i=$('#ci');if(i)i.value=t},(t,err)=>{end();if(!t)toast(micMsg(err))},0,CH.mode==='explain'?'ar-EG':'en-US'))end()}
+/* ---------- الدروس ---------- */
+let LS={items:[],cur:null,new:0,draft:'',ltitle:'',parsing:0,err:'',busy:null};
+try{Object.assign(LS,JSON.parse(localStorage.getItem('vocab.lessons'))||{})}catch(e){}
+if(!Array.isArray(LS.items))LS.items=[];LS.items=LS.items.filter(L=>L&&Array.isArray(L.segs)&&Array.isArray(L.words));LS.parsing=0;LS.busy=null;LS.err='';
+const saveLS=()=>{try{localStorage.setItem('vocab.lessons',JSON.stringify({items:LS.items,cur:LS.cur,new:LS.new,draft:LS.draft,ltitle:LS.ltitle}))}catch(e){toast('مساحة التخزين اتملأت — امسح درس قديم',0,2800)}};
+const curLesson=()=>LS.items.find(x=>x.id===LS.cur)||null;
+const ldone=L=>L.segs.filter(s=>s.done).length;
+const lpaint=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+const lresume=()=>{const L=curLesson();if(!L)return;const i=L.segs.findIndex(s=>!s.done);if(i>0){const el=document.getElementById('lseg'+i);if(el)el.scrollIntoView({block:'start'})}};
+let LSH=null;
+const mkLesson=t=>`You are an expert English teacher building a study session for an Arabic-speaking learner (level B1-B2).
+${(LS.ltitle||'').trim()?'The learner suggested this title: "'+LS.ltitle.trim().slice(0,120)+'" — use it only if it fits the content.':''}
+The learner pasted this content to study:
+"""
+${t.slice(0,12000)}
+"""
+Do this:
+1) Split the content into 3-6 short segments (paragraphs), each 2-5 sentences, in the original order, using the EXACT original wording (do not rewrite or fix the English). If the content is too short, split it into as many meaningful parts as possible (at least 2). If the content is not English, keep it as-is.
+2) Write a short Arabic title for the lesson.
+3) Give practical study advice in simple Egyptian-friendly Arabic: what to focus on to master this topic, how to practice it, and common traps (2-3 sentences).
+4) Give 4-5 ordered study steps in Arabic (short imperative sentences).
+5) Pick 10-14 of the most important words or short phrases from the content. For each: en (exactly as it appears), ar (its meaning IN THIS CONTEXT, in Arabic), why (short Arabic note on why it matters / how it is used here), ctx (the sentence or clause where it appears).
+6) For each segment write ar: a clear simple Arabic explanation (2-4 sentences) of what it says and why it matters in this topic.
+Return ONLY valid JSON, no markdown fences: {"title":"","advice":"","plan":[""],"words":[{"en":"","ar":"","why":"","ctx":""}],"segs":[{"en":"","ar":""}]}`;
+async function lparse(){const t=(LS.draft||'').trim();
+ if(LS.parsing)return;
+ if(t.length<60)return toast('الصق محتوى أطول شوية');
+ if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');
+ LS.parsing=1;LS.err='';lpaint();
+ try{const j=jparse(await ai(mkLesson(t),6000));
+  const segs=(Array.isArray(j.segs)?j.segs:typeof j.segs==='string'?j.segs.split(/\n\s*\n/):[]).map(s=>typeof s==='string'?{en:String(s).trim(),ar:''}:{en:String((s&&s.en)||'').trim(),ar:String((s&&s.ar)||'').trim()}).filter(s=>s.en).slice(0,10);
+  if(!segs.length)throw new Error('مفيش فقرات مفهومة في الرد');
+  const words=(Array.isArray(j.words)?j.words:[]).map(w=>typeof w==='string'?{en:w,ar:'',why:'',ctx:''}:{en:String((w&&w.en)||'').trim(),ar:String((w&&w.ar)||'').trim(),why:String((w&&w.why)||'').trim(),ctx:String((w&&w.ctx)||'').trim()}).filter(w=>w.en).slice(0,20);
+  if(!words.length)throw new Error('مفيش كلمات مهمة في الرد');
+  const L={id:Date.now(),title:String(j.title||'').trim()||(LS.ltitle||'').trim()||'درس جديد',created:Date.now(),src:t.slice(0,20000),segs,words,advice:String(j.advice||'').trim(),plan:(Array.isArray(j.plan)?j.plan:[]).map(x=>String(x||'').trim()).filter(Boolean).slice(0,6)};
+  LS.items.unshift(L);LS.cur=L.id;LS.new=0;LS.draft='';LS.ltitle='';LS.parsing=0;LS.err='';saveLS();lpaint();toast('الدرس جاهز ✓',0,2600)
+ }catch(e){LS.parsing=0;LS.err=e.message==='nokey'?'أضف مفتاح API':e.message;lpaint()}}
+function vLessons(){const L=curLesson();
+ if(L)return vLessonDetail(L);
+ const items=LS.items.map(L=>{const d=ldone(L),n=L.segs.length,st=d>=n?'mastered':d?'learning':'new';
+  return `<div class="g item" data-a="lopen" data-id="${L.id}"><span class="dot ${st}"></span><div class="t"><b style="direction:rtl;text-align:right;font-size:17px">${esc(L.title)}</b><small>${d}/${n} فقرة · ${L.words.length} كلمة · ${new Date(L.created||Date.now()).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}</small></div><button class="ib" data-a="ldel" data-id="${L.id}" title="حذف الدرس">${ic('del')}</button></div>`}).join('');
+ return `<h1>دروس</h1><p class="sub">الصق أي محتوى عايز تتقنه — المدرّس الذكي يقسّمه ويشرحه ويختبر فهمك.</p>
+ ${LS.new?`<div class="g card"><label>عنوان الدرس (اختياري)</label><input id="ltitle" value="${esc(LS.ltitle)}" placeholder="مثلاً: مقابلة عمل — Job interview"><label>الصق المحتوى</label><textarea id="ltxt" dir="auto" style="min-height:190px" placeholder="الصق مقالًا أو موضوعًا أو أسئلة مقابلة…">${esc(LS.draft)}</textarea>${LS.err?`<p class="tip" style="color:var(--bad);margin-top:8px">${esc(LS.err)}</p>`:''}<div class="row" style="margin-top:12px"><button data-a="lcancel">إلغاء</button><button class="pri" data-a="lparse" ${LS.parsing?'disabled':''}>${LS.parsing?'جاري التحليل…':'حلّل وابدأ'}</button></div><p class="tip" style="margin-top:10px">التحليل بيستهلك كريدت مرة واحدة لكل درس — والدرس نفسه بيتحفظ على جهازك وترجع له في أي وقت.</p></div>`
+ :`<button class="pri big" data-a="lnew"><span class="btn-ic">${ic('add')}</span>درس جديد من نص</button>`}
+ ${items?`<div style="margin-top:16px">${items}</div>`:(LS.new?'':'<div class="g card" style="margin-top:16px;text-align:center"><p class="tip">مفيش دروس لسه — ابدأ بأي موضوع عايز تتقنه.</p></div>')}`}
+function vLessonDetail(L){const done=ldone(L),n=L.segs.length,p=n?Math.round(done/n*100):0;
+ return `<div class="row" style="gap:10px;margin:6px 0 12px"><button class="ib" data-a="llist" style="flex:none" title="كل الدروس">${ic('x')}</button><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:23px;line-height:1.35">${esc(L.title)}</h1><p class="tip" style="margin:2px 0 0">${done} من ${n} فقرة · ${L.words.length} كلمة مهمة</p></div><button class="ib" data-a="ldel" data-id="${L.id}" style="flex:none" title="حذف الدرس">${ic('del')}</button></div>
+ <div class="bar" style="margin:0 0 14px"><i style="width:${p}%;background:var(--ok)"></i></div>
+ <div class="g card"><b><span class="hd-ic">${ic('ai')}</span>نصيحة المدرّس</b><p class="tip" style="margin:8px 0 10px">${esc(L.advice||'')}</p>${L.plan.map((x,i)=>`<div class="lstep"><span class="n">${i+1}</span><div class="tip" style="color:var(--ink);flex:1">${esc(x)}</div></div>`).join('')}</div>
+ <div class="g card"><div class="vhead"><b><span class="hd-ic">${ic('lib')}</span>أهم الكلمات</b><span class="chip" style="margin:0">${L.words.length}</span></div><p class="tip" style="margin:0 0 6px">دوس على الكلمة تشرحها في سياق الدرس وتضيفها لمكتبتك.</p><div>${L.words.map((w,i)=>{const has=S.cards.some(c=>c.en.toLowerCase()===String(w.en).toLowerCase());return `<span class="chip ${has?'okw':''}" data-a="lword" data-i="${i}" style="cursor:pointer">${has?'✓ ':''}${esc(w.en)}</span>`}).join('')}</div></div>
+ <h2 style="font-size:19px;margin:18px 4px 10px">فقرات الدرس</h2>
+ ${L.segs.map((s,i)=>segCard(s,i)).join('')}<div style="height:8px"></div>`}
+function segCard(s,i){const busy=LS.busy===i;
+ return `<div class="g card" id="lseg${i}"><div class="vhead"><b style="font-size:15px"><span class="hd-ic">${ic('lessons')}</span>الفقرة ${i+1}</b>${s.done?`<span class="chip" style="margin:0;color:var(--ok);border-color:var(--ok)">${s.score}/10</span>`:''}</div>
+ <div class="ltxt" style="margin-top:10px">${esc(s.en)}</div>
+ <div class="row" style="gap:8px;margin-top:12px"><button data-a="lspk" data-i="${i}"><span class="btn-ic">${ic('spk')}</span>استمع</button><button data-a="lseg" data-i="${i}">${s.open?'إخفاء الشرح':'اقرأ الشرح'}</button></div>
+ ${s.open?`<div class="lar">${fmt(s.ar||'')}</div>`:''}
+ ${Array.isArray(s.quiz)?'':`<button class="pri big" style="margin-top:12px" data-a="lquiz" data-i="${i}" ${busy?'disabled':''}>${busy?'جاري تجهيز الأسئلة…':'اختبر فهمي'}</button>`}
+ ${Array.isArray(s.quiz)?quizCard(s,i):''}</div>`}
+function quizCard(s,i){const ans=s.answers||[],all=ans.length===s.quiz.length&&s.quiz.every((q,k)=>ans[k]!=null),col=s.score>=8?'ok':s.score>=5?'warn':'bad';
+ return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--stroke)">
+ ${s.quiz.map((q,qi)=>{const a=ans[qi];return `<div style="margin-bottom:14px"><div class="lq">${qi+1}. ${fmt(q.q)}</div>${q.opts.map((o,oi)=>{const cls=a==null?'':(oi===q.correct?'right':(oi===a?'wrong':''));return `<button class="lopt ${cls}" data-a="lans" data-i="${i}" data-q="${qi}" data-o="${oi}" dir="auto" ${a==null?'':'disabled'}>${esc(o)}</button>`}).join('')}${a==null?'':`<p class="tip" style="color:var(--${a===q.correct?'ok':'bad'})">${a===q.correct?'✓ إجابة صحيحة':'✗ الصح: '+esc(q.opts[q.correct])}${q.why?' — '+esc(q.why):''}</p>`}</div>`}).join('')}
+ ${all?`<div style="border-top:1px solid var(--stroke);padding-top:12px"><div class="row" style="align-items:center"><div style="flex:1"><b>تقييم الفقرة</b><p class="tip" style="margin:4px 0 0">${s.score>=8?'فهمك ممتاز — كمّل للفقرة اللي بعدها.':s.score>=5?'فهم جيد — راجع الشرح قبل ما تكمّل.':'محتاج مراجعة — اقرأ الشرح تاني وأعد المحاولة.'}</p></div><div class="lsc" style="color:var(--${col})">${s.score}<span style="font-size:15px;color:var(--sub)">/10</span></div></div>
+ ${s.focus&&s.focus.length?`<div style="margin-top:10px"><small class="tip">كلمات محتاجة شغل:</small><div>${s.focus.map((f,fi)=>`<span class="chip" data-a="lfocus" data-i="${i}" data-f="${fi}" style="cursor:pointer">${esc(f.en)}</span>`).join('')}</div></div>`:''}
+ <button style="width:100%;margin-top:10px" data-a="lquiz" data-i="${i}" ${LS.busy===i?'disabled':''}>${LS.busy===i?'جاري التجهيز…':'أسئلة جديدة'}</button></div>`:''}
+ </div>`}
+async function lquiz(i){const L=curLesson(),s=L&&L.segs[i];if(!s)return;
+ if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');
+ LS.busy=i;lpaint();
+ try{const j=jparse(await ai(`You are an English reading-comprehension teacher for an Arabic-speaking learner (B1-B2). Lesson: "${L.title}".
+Paragraph:
+"""${s.en}"""
+Create exactly 2 comprehension questions in Arabic that test whether the learner understood this paragraph (main idea, meaning, cause/effect, or an important detail — not spelling or memorizing exact words). Each question must have exactly 4 plausible options with exactly one correct answer; options may mix Arabic and English.
+Also list 3-5 important English words or phrases from this paragraph that a B1-B2 Arabic speaker should review, with their Arabic meaning in this context and a short Arabic note.
+Return ONLY valid JSON, no markdown fences: {"qs":[{"q":"","opts":["","","",""],"correct":0,"why":"شرح مختصر بالعربي للإجابة"}],"focus":[{"en":"","ar":"","note":""}]}`,2500));
+  const qs=(Array.isArray(j.qs)?j.qs:[]).slice(0,2).map(q=>{const opts=(Array.isArray(q&&q.opts)?q.opts:[]).map(o=>String(o==null?'':o).trim()).slice(0,4);return {q:String((q&&q.q)||'').trim(),opts,correct:Math.max(0,Math.min(3,Math.round(+((q&&q.correct)||0)))),why:String((q&&q.why)||'').trim()}}).filter(q=>q.q&&q.opts.length===4&&q.opts.every(Boolean));
+  if(!qs.length)throw new Error('مفيش أسئلة واضحة في الرد');
+  s.quiz=qs;s.answers=new Array(qs.length).fill(null);s.score=null;s.done=0;
+  s.focus=(Array.isArray(j.focus)?j.focus:[]).map(f=>({en:String((f&&f.en)||'').trim(),ar:String((f&&f.ar)||'').trim(),note:String((f&&f.note)||'').trim(),ctx:s.en})).filter(f=>f.en).slice(0,6);
+  saveLS()
+ }catch(e){toast('تعذّر توليد الأسئلة: '+e.message,0,2800)}
+ LS.busy=null;if(T==='lessons')lpaint()}
+function lans(i,qi,oi){const L=curLesson(),s=L&&L.segs[i];if(!s||!Array.isArray(s.quiz)||!s.quiz[qi])return;const a=s.answers=s.answers||new Array(s.quiz.length).fill(null);if(a[qi]!=null)return;if(!(oi>=0&&oi<4))return;a[qi]=oi;
+ if(s.quiz.every((q,k)=>a[k]!=null)){const c=s.quiz.filter((q,k)=>a[k]===q.correct).length;s.score=Math.round(c/s.quiz.length*10);s.done=1}
+ saveLS();lpaint()}
+function lword(i){const L=curLesson();if(!L)return;const w=L.words[i];if(w)openWordSheet(w)}
+function lfocus(i,fi){const L=curLesson(),s=L&&L.segs[i];if(s&&s.focus&&s.focus[fi])openWordSheet(s.focus[fi])}
+function openWordSheet(w){const c=w.ai||null;
+ LSH={en:String(w.en||'').trim(),ar:String((c&&c.ar)||w.ar||'').trim(),why:String((c&&c.why)||w.why||w.note||'').trim(),ctx:String(w.ctx||'').trim(),ex:(c&&c.ex)||'',exar:(c&&c.exar)||'',busy:c?0:1,err:'',added:S.cards.some(x=>x.en.toLowerCase()===String(w.en||'').toLowerCase())};
+ if(!LSH.en)return;openSheet();paintLw();if(c)return;
+ (async()=>{if(!AIc.key.trim()){LSH.busy=0;LSH.err='أضف مفتاح API من الإعدادات لشرح أعمق';paintLw();return}
+  const key=LSH.en;
+  try{const j=jparse(await ai(`You are a vocabulary teacher for an Arabic-speaking learner (B1-B2). Explain the word or phrase "${key}" as it is used in this context:
+"""${(w.ctx||'').slice(0,500)}"""
+Return ONLY valid JSON, no markdown fences: {"ar":"دقيق معناها هنا بالعربي","why":"استخدامها هنا والفروق أو الكولوكيشن المهمة بالعربي","ex":"a short new English example sentence using it","exar":"ترجمة المثال"}`,1000));
+   if(!LSH||LSH.en!==key)return;LSH.ar=String(j.ar||LSH.ar).trim();LSH.why=String(j.why||LSH.why).trim();LSH.ex=String(j.ex||'').trim();LSH.exar=String(j.exar||'').trim();LSH.busy=0;
+   w.ai={ar:LSH.ar,why:LSH.why,ex:LSH.ex,exar:LSH.exar};saveLS()
+  }catch(e){if(!LSH||LSH.en!==key)return;LSH.busy=0;LSH.err=e.message==='nokey'?'أضف مفتاح API':e.message}
+  paintLw()})()}
+function paintLw(){const w=LSH,sh=$('#sheet');if(!w)return;
+ sh.innerHTML=`<div class="wrap"><div class="row" style="gap:10px;margin-bottom:10px"><button class="ib" data-a="close" style="flex:none">${ic('x')}</button><b style="flex:1;font-size:18px">شرح الكلمة في سياق الدرس</b></div>
+ <div class="g card"><div class="row" style="align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div class="en" style="font-size:29px">${esc(w.en)}</div>${w.ctx?`<p class="ex" style="margin-top:6px;font-size:14px">…${esc(w.ctx)}…</p>`:''}</div><button class="ib" data-a="lwspk" style="flex:none">${ic('spk')}</button></div>
+ ${w.busy?'<p class="tip" style="margin-top:12px">جاري الشرح…</p>':`${w.ar?`<div class="ar" style="font-size:24px;margin-top:12px">${esc(w.ar)}</div>`:''}${w.why?`<p class="tip" style="margin-top:10px">${esc(w.why)}</p>`:''}${w.ex?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--stroke)"><p class="ex" style="font-size:17px">${esc(w.ex)}</p>${w.exar?`<p class="tip" style="margin-top:4px">${esc(w.exar)}</p>`:''}</div>`:''}${w.err?`<p class="tip" style="color:var(--bad);margin-top:10px">${esc(w.err)}</p>`:''}`}</div>
+ <button class="pri big" data-a="lwadd" ${w.added?'disabled':''}>${w.added?'موجودة في مكتبتك ✓':'أضف إلى المكتبة'}</button></div>`}
+function lwadd(){if(!LSH)return;const en=LSH.en.trim();if(!en)return;
+ if(S.cards.some(c=>c.en.toLowerCase()===en.toLowerCase())){LSH.added=1;paintLw();return toast('الكلمة موجودة في مكتبتك')}
+ if(!(LSH.ar||'').trim())return toast('استنى الشرح يخلص الأول أو اكتب المعنى');
+ const L=curLesson();
+ S.cards.push(newCard(en,LSH.ar,LSH.ctx||'', '',L?L.title:''));save();LSH.added=1;paintLw();toast('أضيفت إلى المكتبة ✓')}
 /* ---------- quiz ---------- */
 async function qspkGen(){if(!AIc.key.trim())return toast('أضف مفتاح API من الإعدادات أولًا');const b=document.querySelector('[data-a=qspkgen]');if(b){b.disabled=1;b.textContent='جاري التوليد…'}
  const topics=['daily life','travel','work','technology','health','sports','food'],tp=topics[Math.floor(Math.random()*topics.length)];
@@ -639,7 +764,7 @@ function qans(ok,c){if(ok)QZ.score++;else{QZ.wrong.push(c.en);const k=S.cards.fi
 /* ---------- events ---------- */
 let del=null;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='tab'){T=b.dataset.k;VSUB=null;render()}
+ if(a==='tab'){T=b.dataset.k;VSUB=null;render();if(T==='lessons')lresume()}
  else if(a==='study')study();
  else if(a==='close')closeSheet();
  else if(a==='show'&&SS&&!SS.shown){SS.shown=true;rs()}
@@ -705,7 +830,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='ttstest'){if(!ttsKey())return toast('أضف مفتاح Gemini للصوت الأول — أو بدّل مزوّد الذكاء الاصطناعي لـ Gemini');warned=0;speak('Hello! This is how I will sound when I read your words.',.9,null,true)}
  else if(a==='cmode'){CH.mode=b.dataset.k;rchat(1)}
  else if(a==='ctp'){CH.topic=b.dataset.t;rchat(1)}
- else if(a==='csrc'){CH.src=b.dataset.k;rchat(1)}
+ else if(a==='csrc'){CH.src=b.dataset.k;CH.pick=new Set();rchat(1)}
+ else if(a==='cpick'){CH.pick=CH.pick||new Set();const id=+b.dataset.id;if(CH.pick.has(id))CH.pick.delete(id);else CH.pick.add(id);b.classList.toggle('on',CH.pick.has(id));const lab=$('#cpickN');if(lab)lab.textContent=CH.pick.size+' مختارة'}
  else if(a==='cstart')cstart();
  else if(a==='csend'){const t=(($('#ci')||{}).value||'').trim();if(t)csend(t)}
  else if(a==='cmic')cmic();
@@ -715,6 +841,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='cspk')speak(plain(CH.msgs[+b.dataset.i].t),.9,'chat');
  else if(a==='cauto'){CH.auto=!CH.auto;rchat(1)}
  else if(a==='chw'){if(CH.mode==='explain'){const c=CH.words.find(x=>String(x.id)===b.dataset.id);if(c)csend('اشرح لي كلمة '+c.en+' بالتفصيل');return}const c=S.cards.find(x=>x.id==b.dataset.id);if(c)toast(c.en+' = '+c.ar)}
+ else if(a==='lnew'){LS.new=1;LS.err='';render()}
+ else if(a==='lcancel'){LS.new=0;LS.err='';render()}
+ else if(a==='lparse')lparse();
+ else if(a==='lopen'){LS.cur=+b.dataset.id;LS.new=0;render();lresume()}
+ else if(a==='llist'){LS.cur=null;render()}
+ else if(a==='ldel'){const id=+b.dataset.id;if(b.dataset.s){LS.items=LS.items.filter(x=>x.id!==id);if(LS.cur===id)LS.cur=null;saveLS();render();toast('تم حذف الدرس')}else{b.dataset.s=1;b.style.color='var(--bad)';toast('اضغط مرة أخرى لتأكيد حذف الدرس',0,2600)}}
+ else if(a==='lseg'){const L=curLesson(),s=L&&L.segs[+b.dataset.i];if(!s)return;s.open=!s.open;saveLS();lpaint()}
+ else if(a==='lspk'){const L=curLesson(),s=L&&L.segs[+b.dataset.i];if(s&&s.en)speak(s.en,.9,'lessons',false,/[\u0600-\u06FF]/.test(s.en)?'ar-EG':'en-US')}
+ else if(a==='lquiz')lquiz(+b.dataset.i);
+ else if(a==='lans')lans(+b.dataset.i,+b.dataset.q,+b.dataset.o);
+ else if(a==='lword')lword(+b.dataset.i);
+ else if(a==='lfocus')lfocus(+b.dataset.i,+b.dataset.f);
+ else if(a==='lwadd')lwadd();
+ else if(a==='lwspk'){if(LSH&&LSH.en)speak(LSH.en,.9,'lessons')}
  else if(a==='qm'){QZ.mode=b.dataset.k;render()}
  else if(a==='qstart'){if(S.cards.length<(QZ.mode==='spell'||QZ.mode==='sent'?1:4))return toast('أضف 4 كلمات على الأقل');QZ={...QZ,stage:'run',items:shuf(S.cards).slice(0,QZ.n),i:0,score:0,wrong:[],fb:null,hint:'',draft:'',busy:0};render();if(QZ.mode==='spell')speak(QZ.items[0].en,.9,'quiz')}
  else if(a==='qreset'){QZ.stage='setup';render()}
@@ -747,11 +887,11 @@ Judge whether the word is used correctly in meaning and grammar, and whether the
  else if(a==='login')login();else if(a==='logout'){firebase.auth().signOut();toast('تم تسجيل الخروج')}else if(a==='sync')sync();
  else if(a==='dedupe'){if(b.dataset.s){const n=dedupe();render();toast(`تم حذف ${n} كلمة مكررة ✓`)}else{b.dataset.s=1;b.textContent='اضغط مرة أخرى للتأكيد'}}
  else if(a==='reset'){if(b.dataset.s){const dl={};S.cards.forEach(c=>dl[c.id]=Date.now());S=JSON.parse(JSON.stringify(DEF));S.del=dl;save();render();toast('تم المسح')}else{b.dataset.s=1;b.textContent='اضغط مرة أخرى للتأكيد'}}});
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='q'){Q=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}else if(id==='nl'){S.set.newLimit=Math.max(1,Math.min(50,+e.target.value||10));save()}else if(id==='avn'){AIc.vn=e.target.value;saveAI()}else if(id==='atm'){AIc.tm=e.target.value;saveAI()}else if(id==='agk'){AIc.gkey=e.target.value;saveAI()}else if(id==='ci'){CH.draft=e.target.value}else if(id==='ct'){CH.topic=e.target.value}else if(id==='cw'){CH.cw=e.target.value}else if(id==='aik'){AIc.key=e.target.value;saveAI()}else if(id==='aim'){AIc.model=e.target.value;saveAI()}else if(id==='qn'){QZ.n=Math.max(1,Math.min(500,+e.target.value||1))}
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='q'){Q=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}else if(id==='nl'){S.set.newLimit=Math.max(1,Math.min(50,+e.target.value||10));save()}else if(id==='avn'){AIc.vn=e.target.value;saveAI()}else if(id==='atm'){AIc.tm=e.target.value;saveAI()}else if(id==='agk'){AIc.gkey=e.target.value;saveAI()}else if(id==='ci'){CH.draft=e.target.value}else if(id==='ct'){CH.topic=e.target.value}else if(id==='cw'){CH.cw=e.target.value}else if(id==='aik'){AIc.key=e.target.value;saveAI()}else if(id==='aim'){AIc.model=e.target.value;saveAI()}else if(id==='qn'){QZ.n=Math.max(1,Math.min(500,+e.target.value||1))}else if(id==='ltxt'){LS.draft=e.target.value}else if(id==='ltitle'){LS.ltitle=e.target.value}
  else if(id==='bgc0'||id==='bgc1'||id==='bgc2'){const v=['#bgc0','#bgc1','#bgc2'].map(s=>$(s).value);BG.c=[v[0],v[1],v[2],v[1]];BG.t='color';applyBg();saveBG()}
  else if(id==='bgd'){BG.dim=+e.target.value;applyBg()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sp')document.querySelector('[data-a=spcheck]').click();if(e.key==='Enter'&&e.target.id==='ci'){const t=e.target.value.trim();if(t)csend(t)}});
-document.addEventListener('change',e=>{if(e.target.id==='tspd')return setTpw(+e.target.value);if(e.target.id==='avaf')return avaFile(e.target);if(e.target.id==='bgf')return bgFile(e.target);if(e.target.id==='bgd')return saveBG();if(e.target.id!=='file')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);let n=0;if(d.cards&&d.set){const ids=new Set(S.cards.map(c=>c.en.toLowerCase()));d.cards.forEach(c=>{if(!ids.has(c.en.toLowerCase())){S.cards.push(c);n++}});Object.assign(S.log,d.log||{});if(Array.isArray(d.sph)){const have=new Set(S.sph.map(x=>x.at));d.sph.forEach(x=>{if(x&&!have.has(x.at))S.sph.push(x)});S.sph.sort((a,b)=>a.at-b.at)}}else{(Array.isArray(d)?d:d.words||[]).forEach(w=>{const en=w.english||w.en,ar=w.arabic||w.ar;if(en&&ar&&!S.cards.some(c=>c.en.toLowerCase()===en.toLowerCase())){S.cards.push(newCard(en,ar,w.example||w.ex||'','',(w.topics&&w.topics[0])||w.topic||''));n++}})}save();render();toast(`تم استيراد ${n} كلمة`)}catch(x){toast('ملف غير صالح')}};r.readAsText(f)});
+document.addEventListener('change',e=>{if(e.target.id==='tspd')return setTpw(+e.target.value);if(e.target.id==='ltxt'){LS.draft=e.target.value;saveLS();return}if(e.target.id==='ltitle'){LS.ltitle=e.target.value;saveLS();return}if(e.target.id==='avaf')return avaFile(e.target);if(e.target.id==='bgf')return bgFile(e.target);if(e.target.id==='bgd')return saveBG();if(e.target.id!=='file')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);let n=0;if(d.cards&&d.set){const ids=new Set(S.cards.map(c=>c.en.toLowerCase()));d.cards.forEach(c=>{if(!ids.has(c.en.toLowerCase())){S.cards.push(c);n++}});Object.assign(S.log,d.log||{});if(Array.isArray(d.sph)){const have=new Set(S.sph.map(x=>x.at));d.sph.forEach(x=>{if(x&&!have.has(x.at))S.sph.push(x)});S.sph.sort((a,b)=>a.at-b.at)}}else{(Array.isArray(d)?d:d.words||[]).forEach(w=>{const en=w.english||w.en,ar=w.arabic||w.ar;if(en&&ar&&!S.cards.some(c=>c.en.toLowerCase()===en.toLowerCase())){S.cards.push(newCard(en,ar,w.example||w.ex||'','',(w.topics&&w.topics[0])||w.topic||''));n++}})}save();render();toast(`تم استيراد ${n} كلمة`)}catch(x){toast('ملف غير صالح')}};r.readAsText(f)});
 /* ---------- Firebase ---------- */
 const FB=typeof firebase!=='undefined';
 if(FB){try{firebase.initializeApp({apiKey:"AIzaSyBMXP-TAS2eBKq8C-dRlPJ2N2He5mTsRpo",authDomain:"kalmat-264f2.firebaseapp.com",databaseURL:"https://kalmat-264f2-default-rtdb.firebaseio.com",projectId:"kalmat-264f2",storageBucket:"kalmat-264f2.appspot.com",messagingSenderId:"654701224401",appId:"1:654701224401:web:671bd7619ac622a75f80f0"});
